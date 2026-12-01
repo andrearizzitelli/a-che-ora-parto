@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="A che ora parto?" />
+  <title>A che ora parto? — Training gestione del tempo &amp; appuntamenti</title>
+
+  <!-- Manifest PWA per GitHub Pages -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./img/icon.svg" />
+  <link rel="apple-touch-icon" href="./img/icon.svg" />
+
+  <!-- Google Fonts: Inter per massima leggibilità -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Ottimizzazioni touch e mobile-first */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input, select {
+      user-select: auto;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Animazione fluida per le barre temporali */
+    .timeline-segment {
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* Transizione morbida tra step */
+    .step-fade-in {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Custom scrollbar leggera per lista routine */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-6">
+
+  <!-- HEADER FISSO -->
+  <header class="bg-slate-900 text-white px-4 py-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-lg sm:max-w-2xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center shadow-inner shrink-0">
+            <i data-lucide="clock" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold leading-tight tracking-tight">A che ora parto?</h1>
+            <p class="text-xs text-slate-300">Calcola quando partire, senza ansia</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Interruttore Suoni Leggeri -->
+          <button
+            id="btn-toggle-sounds"
+            type="button"
+            onclick="toggleSoundEffects()"
+            title="Attiva o silenzia i suoni leggeri"
+            aria-label="Suoni leggeri"
+            class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-xs font-semibold px-2.5 py-2 rounded-xl flex items-center gap-1.5 transition"
+          >
+            <i id="sound-toggle-icon" data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="sound-toggle-label" class="hidden xs:inline sm:inline">Suoni leggeri</span>
+          </button>
+
+          <!-- Pulsante Installa PWA (visibile se supportato dal browser) -->
+          <button id="btn-install-pwa" class="hidden bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition shrink-0">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Installa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SELETTORE MODALITÀ -->
+      <nav aria-label="Modalità principali" class="grid grid-cols-2 gap-2 bg-slate-800/90 p-1 rounded-2xl border border-slate-700/80 shrink-0">
+        <button id="tab-reale" onclick="switchTab('reale')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition bg-indigo-500 text-white shadow-xs">
+          <i data-lucide="compass" class="w-4 h-4 shrink-0"></i>
+          <span>Un appuntamento oggi</span>
+        </button>
+        <button id="tab-palestra" onclick="switchTab('palestra')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition text-slate-300 hover:text-white hover:bg-slate-700/60">
+          <i data-lucide="dumbbell" class="w-4 h-4 shrink-0"></i>
+          <span>Allenati con le prove</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 w-full max-w-lg sm:max-w-2xl mx-auto px-4 pt-5 flex flex-col justify-between gap-8">
+
+    <div class="space-y-6">
+    <!-- =================================================== -->
+    <!-- VISTA 1: UN APPUNTAMENTO OGGI (IN 2 PASSAGGI)       -->
+    <!-- =================================================== -->
+    <section id="view-reale" class="space-y-5">
+
+      <!-- Indicatore Visivo dei 2 Passaggi -->
+      <div class="bg-white rounded-2xl p-2 shadow-xs border border-slate-200 grid grid-cols-2 gap-2">
+        <button
+          id="step-pill-1"
+          type="button"
+          onclick="goToRealStep(1)"
+          class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-xs"
+        >
+          <span class="w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-extrabold">1</span>
+          <span>Imposta</span>
+        </button>
+        <button
+          id="step-pill-2"
+          type="button"
+          onclick="goToRealStep(2)"
+          class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-extrabold">2</span>
+          <span>Il tuo piano</span>
+        </button>
+      </div>
+
+      <!-- ================================================= -->
+      <!-- STEP 1: SCHERMATA DI IMPOSTAZIONE                 -->
+      <!-- ================================================= -->
+      <div id="reale-step-1" class="space-y-5 step-fade-in">
+        <!-- Scorciatoie / Preferiti salvati -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
+              I miei posti abituali
+            </h2>
+            <button onclick="openSavePresetModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg flex items-center gap-1 active:scale-95 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Salva attuale
+            </button>
+          </div>
+
+          <div id="presets-container" class="flex gap-2 overflow-x-auto pb-1 custom-scroll">
+            <!-- Popolato da JS -->
+          </div>
+        </div>
+
+        <!-- Pannello Configurazione Appuntamento Reale -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">1. Imposta l'appuntamento</h2>
+            <span id="live-clock-badge" class="text-xs font-mono font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">
+              Ora: --:--
+            </span>
+          </div>
+
+          <!-- Ora di Arrivo Desiderata -->
+          <div>
+            <label for="real-target-time" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              A che ora devi essere lì?
+            </label>
+            <input
+              type="time"
+              id="real-target-time"
+              class="w-full text-2xl font-bold text-center bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 px-4 outline-none transition"
+            />
+          </div>
+
+          <!-- Blocco 1: Tempo di Preparazione (Doppia Modalità: Diretta + Calcola Attività) -->
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex justify-between items-center gap-2">
+              <span class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                <i data-lucide="shirt" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                Preparazione
+              </span>
+              <span id="real-prep-val" class="text-sm font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">15 min</span>
+            </div>
+
+            <!-- Selettore Doppia Modalità Preparazione -->
+            <div class="grid grid-cols-2 gap-1.5 bg-amber-100/80 p-1 rounded-xl">
+              <button id="btn-prep-mode-direct" onclick="setPrepMode('direct')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-xs">
+                Minuti diretti
+              </button>
+              <button id="btn-prep-mode-activities" onclick="openPrepBuilderModal()" class="py-1.5 px-2 rounded-lg text-xs font-bold transition text-amber-900 hover:bg-white/60 flex items-center justify-center gap-1">
+                <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+                <span>Somma attività</span>
+              </button>
+            </div>
+
+            <!-- Vista 1A: Impostazione Diretta (fino a 120 minuti) -->
+            <div id="prep-direct-panel" class="space-y-2.5">
+              <div class="grid grid-cols-5 gap-1.5">
+                <button onclick="setRealPrep(10)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="10">10m</button>
+                <button onclick="setRealPrep(15)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="15">15m</button>
+                <button onclick="setRealPrep(30)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="30">30m</button>
+                <button onclick="setRealPrep(45)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="45">45m</button>
+                <button onclick="setRealPrep(60)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="60">60m</button>
+              </div>
+              <div>
+                <input
+                  type="range"
+                  id="real-prep-slider"
+                  min="5"
+                  max="120"
+                  step="5"
+                  value="15"
+                  oninput="setRealPrep(parseInt(this.value, 10))"
+                  class="w-full accent-amber-600 h-2 bg-amber-200 rounded-lg cursor-pointer"
+                />
+                <div class="flex justify-between text-[11px] font-medium text-amber-800/70 mt-1">
+                  <span>5 min</span>
+                  <span>45 min</span>
+                  <span>90 min</span>
+                  <span>120 min</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vista 1B: Riepilogo se usata la lista attività -->
+            <div id="prep-activities-summary" class="hidden bg-white/90 border border-amber-200 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="prep-routine-name-badge" class="text-xs font-bold text-amber-900">Sequenza attività (in ordine):</span>
+                <button onclick="openPrepBuilderModal()" class="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
+                  <i data-lucide="edit-3" class="w-3 h-3"></i> Modifica / Ordina
+                </button>
+              </div>
+              <div id="prep-selected-chips" class="flex flex-wrap items-center gap-1.5">
+                <!-- Chip attività selezionate in ordine -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Blocco 2: Tempo di Viaggio -->
+          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm font-bold text-rose-900 flex items-center gap-1.5">
+                <i data-lucide="footprints" class="w-4 h-4 text-rose-600"></i>
+                Tempo di tragitto / viaggio
+              </span>
+              <span id="real-travel-val" class="text-sm font-extrabold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg">20 min</span>
+            </div>
+            <input
+              type="range"
+              id="real-travel-slider"
+              min="5"
+              max="90"
+              step="5"
+              value="20"
+              oninput="updateRealTravel(this.value)"
+              class="w-full accent-rose-600 h-2 bg-rose-200 rounded-lg cursor-pointer"
+            />
+            <div class="flex justify-between text-[11px] font-medium text-rose-700/70 mt-1">
+              <span>5 min</span>
+              <span>30 min</span>
+              <span>60 min</span>
+              <span>90 min</span>
+            </div>
+          </div>
+
+          <!-- Blocco 3: Tempo extra per gli imprevisti -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-sky-600"></i>
+                Tempo extra per gli imprevisti
+              </span>
+              <span id="real-buffer-val" class="text-sm font-extrabold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-lg">10 min</span>
+            </div>
+            <p class="text-xs text-sky-800/80 mb-2">
+              Già incluso nel calcolo! Serve per ascensore, semafori o chiavi: non aggiungere altro anticipo.
+            </p>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setRealBuffer(5)" class="buffer-btn py-2 rounded-lg text-xs font-bold border transition" data-val="5">5 min</button>
+              <button onclick="setRealBuffer(10)" class="buffer-btn py-2 rounded-lg text-xs font-bold border transition" data-val="10">10 min</button>
+              <button onclick="setRealBuffer(15)" class="buffer-btn py-2 rounded-lg text-xs font-bold border transition" data-val="15">15 min</button>
+            </div>
+          </div>
+
+          <!-- Pulsante Conferma e Passa allo Step 2 -->
+          <div class="pt-1">
+            <button
+              type="button"
+              onclick="confirmAndShowPlan()"
+              class="w-full py-4 px-5 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2.5 shadow-md transition active:scale-98 bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
+              <span>Conferma e guarda il piano</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================= -->
+      <!-- STEP 2: SCHERMATA DEL PIANO VISIVO                -->
+      <!-- ================================================= -->
+      <div id="reale-step-2" class="hidden space-y-4 step-fade-in">
+        <!-- Pulsante rapido in alto per tornare alle impostazioni -->
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="editRealSettings()"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs transition active:scale-95"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Modifica impostazioni</span>
+          </button>
+
+          <span id="live-clock-badge-step2" class="text-xs font-mono font-semibold bg-white border border-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl">
+            Ora: --:--
+          </span>
+        </div>
+
+        <!-- RISULTATO VISIVO: IL TUO PIANO DI MARCIA -->
+        <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-indigo-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">2. Il tuo piano visivo</h2>
+            <span id="real-status-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              In tempo
+            </span>
+          </div>
+
+          <!-- Barra Semaforo Orizzontale -->
+          <div class="space-y-1.5">
+            <div class="h-8 w-full rounded-xl overflow-hidden flex shadow-inner bg-slate-100 border border-slate-200">
+              <div id="bar-free" class="timeline-segment bg-emerald-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 40%;">
+                Libero
+              </div>
+              <div id="bar-prep" class="timeline-segment bg-amber-400 flex items-center justify-center text-[11px] font-bold text-amber-950" style="width: 20%;">
+                Prep.
+              </div>
+              <div id="bar-travel" class="timeline-segment bg-rose-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 25%;">
+                Viaggio
+              </div>
+              <div id="bar-buffer" class="timeline-segment bg-sky-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 15%;">
+                Extra
+              </div>
+            </div>
+            <div class="flex justify-between text-[11px] font-semibold text-slate-500 px-1">
+              <span>Adesso</span>
+              <span id="bar-end-label">Arrivo --:--</span>
+            </div>
+          </div>
+
+          <!-- Card Orari Chiave (Grandi e Chiari) -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <!-- Ora in cui iniziare a prepararsi -->
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-bold uppercase tracking-wide text-amber-800 mb-1">
+                Inizia a prepararti
+              </div>
+              <div id="out-prep-time" class="text-3xl font-extrabold text-amber-950 tracking-tight">
+                --:--
+              </div>
+              <div id="out-prep-countdown" class="text-xs font-medium text-amber-700 mt-1">
+                tra -- min
+              </div>
+            </div>
+
+            <!-- Ora in cui uscire dalla porta -->
+            <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-bold uppercase tracking-wide text-rose-800 mb-1">
+                Esci di casa
+              </div>
+              <div id="out-leave-time" class="text-3xl font-extrabold text-rose-950 tracking-tight">
+                --:--
+              </div>
+              <div id="out-leave-countdown" class="text-xs font-medium text-rose-700 mt-1">
+                tra -- min
+              </div>
+            </div>
+          </div>
+
+          <!-- Riepilogo sequenza attività nello Step 2 (se attiva la modalità attività) -->
+          <div id="step2-activities-sequence" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-amber-700"></i>
+              <span>Ordine della preparazione:</span>
+            </div>
+            <div id="step2-activities-list" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-amber-950">
+              <!-- Popolato da JS -->
+            </div>
+          </div>
+
+          <!-- Pulsante Animazione Orologio su Richiesta -->
+          <button onclick="openClockSimulator()" class="w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border-2 border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-indigo-900 transition active:scale-98">
+            <i data-lucide="play-circle" class="w-5 h-5 text-indigo-600"></i>
+            <span>Guarda come passa il tempo sull'orologio</span>
+          </button>
+
+          <!-- Messaggio di rassicurazione anti-ansia -->
+          <div id="reassurance-box" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-start gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+            <p id="reassurance-text" class="text-xs text-slate-700 leading-relaxed">
+              Calcolo in corso...
+            </p>
+          </div>
+
+          <!-- Pulsante Promemoria / Timer Attivo -->
+          <button id="btn-toggle-alarm" onclick="toggleActiveMonitor()" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-98 bg-indigo-600 hover:bg-indigo-700 text-white">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+            <span id="btn-alarm-label">Attiva avviso sonoro per preparazione e uscita</span>
+          </button>
+
+          <!-- Pulsante secondario in fondo per tornare alle impostazioni -->
+          <button
+            type="button"
+            onclick="editRealSettings()"
+            class="w-full py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 transition active:scale-98"
+          >
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Modifica impostazioni</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================== -->
+    <!-- VISTA 2: ALLENATI CON LE PROVE (GENERATORE DINAMICO)  -->
+    <!-- ===================================================== -->
+    <section id="view-palestra" class="hidden space-y-5">
+
+      <!-- Intestazione Meccanica e Punteggio -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="gym-level-badge" class="text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg">
+              Sfida Dinamica
+            </span>
+            <span id="gym-streak-badge" class="hidden text-xs font-bold bg-amber-100 text-amber-800 px-2 py-1 rounded-lg">
+              Serie: 0
+            </span>
+          </div>
+          <h2 id="gym-scenario-title" class="text-base font-bold text-slate-900 mt-1.5">
+            Allenamento in corso
+          </h2>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-xs text-slate-500 font-medium">Punti Precisione</div>
+          <div class="text-xl font-extrabold text-emerald-600 flex items-center justify-end gap-1">
+            <i data-lucide="award" class="w-5 h-5"></i>
+            <span id="gym-score">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scheda del Problema Dinamico -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <p id="gym-story" class="text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          Generazione prova in corso...
+        </p>
+
+        <!-- Dati Chiave Visivi (dinamici in base alla meccanica) -->
+        <div id="gym-cards-grid" class="grid grid-cols-2 gap-2.5">
+          <!-- Popolato da JS -->
+        </div>
+
+        <!-- Domanda Dinamica Unica -->
+        <div class="pt-2 border-t border-slate-100">
+          <label id="gym-question-label" class="block text-sm font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold shrink-0">?</span>
+            <span id="gym-question-text">Scegli la risposta giusta:</span>
+          </label>
+          <p id="gym-question-hint" class="text-xs text-slate-500 mb-3">
+            Ragiona sui minuti e sugli orari qui sopra.
+          </p>
+          <div id="gym-options-grid" class="grid grid-cols-2 gap-2.5">
+            <!-- Bottoni opzioni generati da JS -->
+          </div>
+        </div>
+
+        <!-- Pulsante Verifica -->
+        <button id="btn-gym-check" onclick="checkGymAnswer()" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition active:scale-98 flex items-center justify-center gap-2">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          <span>Verifica la mia scelta</span>
+        </button>
+      </div>
+
+      <!-- BOX FEEDBACK EDUCATIVO -->
+      <div id="gym-feedback-card" class="hidden rounded-2xl p-5 border-2 space-y-3 shadow-md">
+        <div class="flex items-start gap-3">
+          <div id="gym-feedback-icon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+          <div>
+            <h3 id="gym-feedback-title" class="text-base font-extrabold"></h3>
+            <p id="gym-feedback-desc" class="text-sm mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Spiegazione visiva passo-passo -->
+        <div id="gym-consequence-box" class="bg-white/85 rounded-xl p-3 text-xs font-medium border"></div>
+
+        <button onclick="nextGymScenario()" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center justify-center gap-2">
+          <span>Nuova sfida casuale</span>
+          <i data-lucide="shuffle" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+    </section>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- FOOTER SU 3 RIGHE IN STILE PASTA MASTER             -->
+    <!-- =================================================== -->
+    <footer class="pt-4 pb-2 text-center text-slate-500 border-t border-slate-200/80 space-y-1.5">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-600">
+        A che ora parto? • training gestione del tempo &amp; appuntamenti
+      </div>
+      <div class="text-xs font-medium text-slate-500">
+        Ideato da <span class="font-semibold text-slate-700">Andrea Rizzitelli</span> - Job Coach
+      </div>
+      <div class="flex items-center justify-center gap-2 pt-1">
+        <span class="text-xs font-medium text-slate-500">per</span>
+        <a
+          href="https://www.facebook.com/ifun.associazione"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Visita la pagina Facebook di iFUN"
+          class="inline-flex items-center hover:opacity-85 active:scale-95 transition"
+        >
+          <img
+            src="./img/logo-ifun.png"
+            alt="Logo Associazione iFUN"
+            class="h-8 w-auto object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
+          />
+          <span class="hidden text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+            iFUN
+          </span>
+        </a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- =================================================== -->
+  <!-- MODALE 1: CALCOLO PREPARAZIONE PER ATTIVITÀ/ROUTINE -->
+  <!-- =================================================== -->
+  <div id="modal-prep-builder" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header Modale -->
+      <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-950">Calcola la tua preparazione</h3>
+          <p class="text-xs text-amber-800">Spunta, modifica, elimina o sposta su/giù per mettere in ordine</p>
+        </div>
+        <button onclick="closePrepBuilderModal()" class="text-amber-900/60 hover:text-amber-950 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Corpo Scrollabile -->
+      <div class="p-5 overflow-y-auto space-y-4 custom-scroll flex-1">
+        <!-- Routine Salvate -->
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Routine salvate</div>
+          <div id="saved-routines-list" class="flex gap-2 overflow-x-auto pb-1 custom-scroll">
+            <!-- Popolato da JS -->
+          </div>
+        </div>
+
+        <!-- Lista Attività Selezionabili e Riordinabili -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Attività (in ordine temporale)</div>
+            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+              Usa ↑ ↓ per ordinare
+            </span>
+          </div>
+          <div id="prep-activities-checklist" class="space-y-2">
+            <!-- Popolato da JS -->
+          </div>
+        </div>
+
+        <!-- Aggiungi Nuova Attività Personalizzata -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-bold text-slate-700">Aggiungi un'attività personalizzata</div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="custom-act-name"
+              placeholder="Es. Preparare zaino"
+              class="flex-1 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold outline-none focus:border-amber-500"
+            />
+            <input
+              type="number"
+              id="custom-act-mins"
+              min="1"
+              max="90"
+              value="10"
+              class="w-16 border border-slate-300 rounded-lg px-2 py-2 text-xs font-bold text-center outline-none focus:border-amber-500"
+            />
+            <button onclick="addCustomActivity()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-3 py-2 rounded-lg shrink-0">
+              + Aggiungi
+            </button>
+          </div>
+        </div>
+
+        <!-- Salva come Routine -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-bold text-indigo-900">Salva questa sequenza come Routine</div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="new-routine-name"
+              placeholder="Es. Mattina Scuola / Lavoro"
+              class="flex-1 border border-indigo-200 bg-white rounded-lg px-2.5 py-2 text-xs font-semibold outline-none focus:border-indigo-500"
+            />
+            <button onclick="saveCurrentRoutine()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3 py-2 rounded-lg shrink-0">
+              Salva routine
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Modale con Totale e Conferma -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-semibold text-slate-500">Totale Preparazione</div>
+          <div id="builder-total-mins" class="text-xl font-extrabold text-amber-700">15 min</div>
+        </div>
+        <button onclick="applyPrepBuilderTotal()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-xs transition active:scale-95">
+          Usa questo tempo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================== -->
+  <!-- MODALE 2: SIMULATORE ANIMATO DELL'OROLOGIO          -->
+  <!-- =================================================== -->
+  <div id="modal-clock-sim" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Il tempo sull'orologio</h3>
+          <p class="text-xs text-slate-500">Guarda come scorrono le fasi fino all'arrivo</p>
+        </div>
+        <button onclick="closeClockSimulator()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Interruttore Giro Esterno Minuti -->
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+          <i data-lucide="circle-dot" class="w-4 h-4 text-indigo-600"></i>
+          Mostra giro esterno dei minuti (05–60)
+        </span>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="toggle-minute-ring" checked onchange="drawClockFrame(simState.currentSimMins)" class="sr-only peer" />
+          <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+        </label>
+      </div>
+
+      <!-- Quadrante SVG dell'Orologio -->
+      <div class="flex flex-col items-center justify-center">
+        <svg id="analog-clock-svg" viewBox="0 0 300 300" class="w-64 h-64 drop-shadow-sm">
+          <!-- Disegnato dinamicamente via JS per massima precisione -->
+        </svg>
+
+        <!-- Orologio Digitale Sincronizzato sotto il quadrante -->
+        <div class="mt-2 text-center">
+          <div id="sim-digital-clock" class="text-3xl font-mono font-extrabold text-slate-900 tracking-wider bg-slate-100 border border-slate-200 px-5 py-1.5 rounded-2xl inline-block">
+            --:--
+          </div>
+          <div id="sim-phase-badge" class="mt-2 text-xs font-extrabold uppercase tracking-wide px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            Tempo libero
+          </div>
+        </div>
+      </div>
+
+      <!-- Legenda Colori Fasi -->
+      <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Tempo libero</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> Preparazione</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Viaggio</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500"></span> Tempo extra imprevisti</div>
+      </div>
+
+      <!-- Controlli Riproduzione: Pausa / Riprendi e Rivedi -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-sim-playpause" onclick="toggleSimPlayPause()" class="py-3 px-4 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="pause" class="w-4 h-4"></i>
+          <span>Pausa</span>
+        </button>
+        <button onclick="restartClockSimulation()" class="py-3 px-4 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Rivedi dall'inizio</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================== -->
+  <!-- MODALE 3: SALVA / MODIFICA POSTO ABITUALE            -->
+  <!-- =================================================== -->
+  <div id="modal-preset" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-preset-title" class="text-base font-bold text-slate-900">Salva posto abituale</h3>
+        <button onclick="closeSavePresetModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="modal-preset-desc" class="text-xs text-slate-600">
+        Salva questi tempi per richiamarli con un solo tocco la prossima volta senza doverli ricalcolare.
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nome del posto (es. Lavoro, Palestra)</label>
+        <input type="text" id="preset-name-input" placeholder="Es. Tirocinio" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ora arrivo</label>
+          <input type="time" id="preset-target-input" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Preparazione (min)</label>
+          <input type="number" id="preset-prep-input" min="0" max="120" step="5" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Viaggio (min)</label>
+          <input type="number" id="preset-travel-input" min="1" max="180" step="5" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tempo extra (min)</label>
+          <input type="number" id="preset-buffer-input" min="0" max="60" step="5" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeSavePresetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Annulla</button>
+        <button id="btn-save-preset-confirm" onclick="saveNewPreset()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================== -->
+  <!-- MODALE 4: MODIFICA SINGOLA ATTIVITÀ                 -->
+  <!-- =================================================== -->
+  <div id="modal-edit-activity" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Modifica attività</h3>
+        <button onclick="closeEditActivityModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="edit-act-name-input" class="block text-xs font-bold text-slate-700 mb-1">Nome dell'attività</label>
+          <input
+            type="text"
+            id="edit-act-name-input"
+            placeholder="Es. Colazione"
+            class="w-full border-2 border-slate-200 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none"
+          />
+        </div>
+        <div>
+          <label for="edit-act-mins-input" class="block text-xs font-bold text-slate-700 mb-1">Durata (minuti)</label>
+          <input
+            type="number"
+            id="edit-act-mins-input"
+            min="1"
+            max="90"
+            class="w-full border-2 border-slate-200 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-bold outline-none"
+          />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeEditActivityModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Annulla</button>
+        <button onclick="saveEditedActivity()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white">Salva modifiche</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICA INTERNA -->
+  <div id="toast-box" class="fixed top-20 inset-x-4 max-w-md mx-auto bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg transform -translate-y-32 opacity-0 transition-all duration-300 z-50 flex items-center gap-2.5">
+    <i data-lucide="bell" class="w-4 h-4 text-amber-400 shrink-0"></i>
+    <span id="toast-message">Messaggio</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REGISTRAZIONE SERVICE WORKER E INSTALLAZIONE PWA
+    // =========================================================================
+    (function setupPWA() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {
+            // Registrazione silenziosa se aperto da file:// locale
+          });
+        });
+      }
+
+      let deferredPrompt;
+      const installBtn = document.getElementById('btn-install-pwa');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    })();
+
+    // =========================================================================
+    // 2. UTILITÀ TEMPORALI E MOTORE SONORO LEGGERO (WEB AUDIO API)
+    // =========================================================================
+    function minutesToHHMM(totalMinutes) {
+      let m = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+      const hh = Math.floor(m / 60);
+      const mm = m % 60;
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function hhmmToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    const soundManager = {
+      enabled: true,
+      ctx: null
+    };
+
+    try {
+      const savedSoundPref = localStorage.getItem('ok_tempo_sounds_enabled');
+      if (savedSoundPref !== null) {
+        soundManager.enabled = savedSoundPref === 'true';
+      }
+    } catch (e) {}
+
+    function getAudioCtx() {
+      if (!soundManager.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) soundManager.ctx = new AudioCtx();
+      }
+      if (soundManager.ctx && soundManager.ctx.state === 'suspended') {
+        soundManager.ctx.resume().catch(() => {});
+      }
+      return soundManager.ctx;
+    }
+
+    function scheduleSoftNote(ctx, freq, startOffset, duration, peakGain = 0.055, waveType = 'sine') {
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, now);
+
+      // Inviluppo morbido anti-click
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    /**
+     * Suoni brevi, dolci e a volume contenuto
+     */
+    function playGentleChime(type = 'pop') {
+      if (!soundManager.enabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        switch (type) {
+          case 'confirm':
+            scheduleSoftNote(ctx, 523.25, 0.00, 0.22, 0.055, 'sine');
+            scheduleSoftNote(ctx, 659.25, 0.07, 0.24, 0.055, 'sine');
+            scheduleSoftNote(ctx, 783.99, 0.14, 0.32, 0.06, 'sine');
+            break;
+
+          case 'success':
+            scheduleSoftNote(ctx, 523.25, 0.00, 0.24, 0.055, 'triangle');
+            scheduleSoftNote(ctx, 783.99, 0.11, 0.34, 0.055, 'sine');
+            break;
+
+          case 'encourage':
+            scheduleSoftNote(ctx, 440.00, 0.00, 0.22, 0.045, 'sine');
+            scheduleSoftNote(ctx, 554.37, 0.09, 0.24, 0.045, 'sine');
+            scheduleSoftNote(ctx, 659.25, 0.18, 0.30, 0.045, 'sine');
+            break;
+
+          case 'clock_start':
+            scheduleSoftNote(ctx, 587.33, 0.00, 0.16, 0.045, 'sine');
+            scheduleSoftNote(ctx, 880.00, 0.08, 0.22, 0.045, 'sine');
+            break;
+
+          case 'clock_end':
+            scheduleSoftNote(ctx, 659.25, 0.00, 0.18, 0.04, 'sine');
+            scheduleSoftNote(ctx, 523.25, 0.08, 0.24, 0.04, 'sine');
+            break;
+
+          case 'alert':
+            scheduleSoftNote(ctx, 698.46, 0.00, 0.32, 0.065, 'sine');
+            scheduleSoftNote(ctx, 880.00, 0.16, 0.32, 0.065, 'sine');
+            scheduleSoftNote(ctx, 1046.50, 0.32, 0.42, 0.065, 'sine');
+            scheduleSoftNote(ctx, 783.99, 0.50, 0.50, 0.055, 'triangle');
+            break;
+
+          case 'pop':
+          case 'info':
+          default:
+            scheduleSoftNote(ctx, 493.88, 0.00, 0.14, 0.038, 'sine');
+            break;
+        }
+      } catch (e) {}
+    }
+
+    function updateSoundToggleUI() {
+      const btn = document.getElementById('btn-toggle-sounds');
+      const icon = document.getElementById('sound-toggle-icon');
+      const label = document.getElementById('sound-toggle-label');
+      if (!btn || !icon || !label) return;
+
+      if (soundManager.enabled) {
+        btn.className = 'bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 border border-slate-700 text-xs font-semibold px-2.5 py-2 rounded-xl flex items-center gap-1.5 transition';
+        icon.setAttribute('data-lucide', 'volume-2');
+        icon.className = 'w-4 h-4 text-emerald-400';
+        label.textContent = 'Suoni leggeri';
+      } else {
+        btn.className = 'bg-slate-800/60 hover:bg-slate-700 active:scale-95 text-slate-400 border border-slate-700/70 text-xs font-semibold px-2.5 py-2 rounded-xl flex items-center gap-1.5 transition';
+        icon.setAttribute('data-lucide', 'volume-x');
+        icon.className = 'w-4 h-4 text-slate-400';
+        label.textContent = 'Suoni muti';
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleSoundEffects() {
+      soundManager.enabled = !soundManager.enabled;
+      try {
+        localStorage.setItem('ok_tempo_sounds_enabled', String(soundManager.enabled));
+      } catch (e) {}
+      updateSoundToggleUI();
+      if (soundManager.enabled) {
+        playGentleChime('success');
+        showToast('Suoni leggeri attivati');
+      } else {
+        showToast('Suoni leggeri disattivati');
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('-translate-y-32', 'opacity-0');
+      setTimeout(() => {
+        box.classList.add('-translate-y-32', 'opacity-0');
+      }, 3500);
+    }
+
+    // =========================================================================
+    // 3. STATO E LOGICA MODALITÀ "UN APPUNTAMENTO OGGI" (2 STEP) + ROUTINE
+    // =========================================================================
+    const realState = {
+      currentStep: 1, // 1 = Schermata impostazione, 2 = Schermata piano visivo
+      targetTime: '16:00',
+      prepMode: 'direct', // 'direct' | 'activities'
+      prepMinutes: 15,
+      travelMinutes: 20,
+      bufferMinutes: 10,
+      monitorActive: false,
+      notifiedPrep: false,
+      notifiedLeave: false,
+      presets: [
+        { name: 'Lavoro / Turno', target: '09:00', prep: 20, travel: 25, buffer: 10 },
+        { name: 'Palestra / Sport', target: '17:30', prep: 15, travel: 15, buffer: 10 },
+        { name: 'Fermata Bus', target: '08:15', prep: 15, travel: 10, buffer: 5 }
+      ],
+      activities: [
+        { id: 'act-bagno', name: 'Andare in bagno', icon: 'toilet', mins: 5, checked: true },
+        { id: 'act-denti', name: 'Lavarsi i denti', icon: 'toothbrush', mins: 5, checked: true },
+        { id: 'act-vestirsi', name: 'Vestirsi e scarpe', icon: 'shirt', mins: 5, checked: true },
+        { id: 'act-colazione', name: 'Colazione', icon: 'coffee', mins: 15, checked: false },
+        { id: 'act-doccia', name: 'Doccia', icon: 'shower-head', mins: 15, checked: false }
+      ],
+      routines: [
+        { name: 'Uscita veloce', activityIds: ['act-bagno', 'act-denti', 'act-vestirsi'] },
+        { name: 'Mattina completa', activityIds: ['act-bagno', 'act-doccia', 'act-colazione', 'act-denti', 'act-vestirsi'] }
+      ]
+    };
+
+    // Carica dati salvati in localStorage
+    try {
+      const savedPresets = localStorage.getItem('ok_tempo_presets');
+      if (savedPresets) realState.presets = JSON.parse(savedPresets);
+
+      const savedActs = localStorage.getItem('ok_tempo_activities');
+      if (savedActs) realState.activities = JSON.parse(savedActs);
+
+      const savedRoutines = localStorage.getItem('ok_tempo_routines');
+      if (savedRoutines) realState.routines = JSON.parse(savedRoutines);
+    } catch (e) {}
+
+    function persistPrepData() {
+      try {
+        localStorage.setItem('ok_tempo_activities', JSON.stringify(realState.activities));
+        localStorage.setItem('ok_tempo_routines', JSON.stringify(realState.routines));
+      } catch (e) {}
+    }
+
+    function goToRealStep(step, playSound = true) {
+      realState.currentStep = step === 2 ? 2 : 1;
+      const step1El = document.getElementById('reale-step-1');
+      const step2El = document.getElementById('reale-step-2');
+      const pill1 = document.getElementById('step-pill-1');
+      const pill2 = document.getElementById('step-pill-2');
+
+      recalculateRealMode();
+
+      if (realState.currentStep === 1) {
+        step1El.classList.remove('hidden');
+        step2El.classList.add('hidden');
+        pill1.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-xs';
+        pill1.querySelector('span').className = 'w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-extrabold';
+        pill2.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+        pill2.querySelector('span').className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-extrabold';
+        if (playSound) playGentleChime('pop');
+      } else {
+        step1El.classList.add('hidden');
+        step2El.classList.remove('hidden');
+        pill2.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-xs';
+        pill2.querySelector('span').className = 'w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-extrabold';
+        pill1.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+        pill1.querySelector('span').className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-extrabold';
+        if (playSound) playGentleChime('confirm');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function confirmAndShowPlan() {
+      goToRealStep(2, true);
+    }
+
+    function editRealSettings() {
+      goToRealStep(1, true);
+    }
+
+    function initRealMode() {
+      const now = new Date();
+      const futureMins = now.getHours() * 60 + now.getMinutes() + 75;
+      const roundedMins = Math.ceil(futureMins / 15) * 15;
+      realState.targetTime = minutesToHHMM(roundedMins);
+
+      const timeInput = document.getElementById('real-target-time');
+      timeInput.value = realState.targetTime;
+      timeInput.addEventListener('change', (e) => {
+        realState.targetTime = e.target.value;
+        realState.notifiedPrep = false;
+        realState.notifiedLeave = false;
+        recalculateRealMode();
+        playGentleChime('pop');
+      });
+
+      renderPresets();
+      updateButtonStyles();
+      recalculateRealMode();
+      goToRealStep(1, false);
+    }
+
+    function applyPresetToCurrentView(p) {
+      realState.targetTime = p.target;
+      realState.prepMode = 'direct';
+      realState.prepMinutes = p.prep;
+      realState.travelMinutes = p.travel;
+      realState.bufferMinutes = p.buffer;
+      realState.notifiedPrep = false;
+      realState.notifiedLeave = false;
+
+      document.getElementById('real-target-time').value = p.target;
+      document.getElementById('real-travel-slider').value = p.travel;
+      setPrepMode('direct');
+      updateButtonStyles();
+      recalculateRealMode();
+      playGentleChime('success');
+      showToast(`Caricato: ${p.name}`);
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('presets-container');
+      container.innerHTML = '';
+
+      if (!realState.presets.length) {
+        container.innerHTML = '<div class="text-xs text-slate-500 py-1.5">Nessun posto salvato. Tocca <strong>Salva attuale</strong> per aggiungerne uno.</div>';
+        return;
+      }
+
+      realState.presets.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'shrink-0 bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl px-3 py-2 flex items-center gap-2 transition';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'active:scale-95 text-left transition';
+        btn.innerHTML = `
+          <div class="text-xs font-bold text-slate-800">${p.name}</div>
+          <div class="text-[11px] text-slate-500">Ore ${p.target} • ${p.prep + p.travel + p.buffer}m tot</div>
+        `;
+        btn.onclick = () => applyPresetToCurrentView(p);
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.title = `Modifica ${p.name}`;
+        editBtn.setAttribute('aria-label', `Modifica ${p.name}`);
+        editBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-100 transition';
+        editBtn.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
+        editBtn.onclick = (e) => {
+          e.stopPropagation();
+          openEditPresetModal(idx);
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = `Elimina ${p.name}`;
+        delBtn.setAttribute('aria-label', `Elimina ${p.name}`);
+        delBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-100 transition';
+        delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          deletePreset(idx);
+        };
+
+        card.appendChild(btn);
+        card.appendChild(editBtn);
+        card.appendChild(delBtn);
+        container.appendChild(card);
+      });
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function setPrepMode(mode) {
+      realState.prepMode = mode;
+      const btnDirect = document.getElementById('btn-prep-mode-direct');
+      const btnAct = document.getElementById('btn-prep-mode-activities');
+      const panelDirect = document.getElementById('prep-direct-panel');
+      const panelSummary = document.getElementById('prep-activities-summary');
+
+      if (mode === 'direct') {
+        btnDirect.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-xs';
+        btnAct.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-amber-900 hover:bg-white/60 flex items-center justify-center gap-1';
+        panelDirect.classList.remove('hidden');
+        panelSummary.classList.add('hidden');
+      } else {
+        btnAct.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-xs flex items-center justify-center gap-1';
+        btnDirect.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-amber-900 hover:bg-white/60';
+        panelDirect.classList.add('hidden');
+        panelSummary.classList.remove('hidden');
+        renderSelectedActivityChips();
+      }
+      renderStep2ActivitiesSequence();
+    }
+
+    function renderSelectedActivityChips() {
+      const chipsBox = document.getElementById('prep-selected-chips');
+      chipsBox.innerHTML = '';
+      const selected = realState.activities.filter(a => a.checked);
+      if (selected.length === 0) {
+        chipsBox.innerHTML = '<span class="text-xs text-slate-500 italic">Nessuna attività selezionata</span>';
+        return;
+      }
+      selected.forEach((act, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-100 text-amber-950 px-2 py-0.5 rounded-md border border-amber-200';
+        chip.innerHTML = `<span class="font-extrabold text-amber-700">${idx + 1}.</span> ${act.name} (${act.mins}m)`;
+        chipsBox.appendChild(chip);
+
+        if (idx < selected.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.className = 'text-amber-500 font-bold text-xs';
+          arrow.textContent = '→';
+          chipsBox.appendChild(arrow);
+        }
+      });
+    }
+
+    function renderStep2ActivitiesSequence() {
+      const box = document.getElementById('step2-activities-sequence');
+      const list = document.getElementById('step2-activities-list');
+      if (!box || !list) return;
+
+      const selected = realState.activities.filter(a => a.checked);
+      if (realState.prepMode !== 'activities' || selected.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+      selected.forEach((act, idx) => {
+        const item = document.createElement('span');
+        item.className = 'inline-flex items-center gap-1 bg-white border border-amber-200 px-2 py-1 rounded-lg text-[11px]';
+        item.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span><span>${act.name}</span><span class="text-amber-700 font-bold">(${act.mins}m)</span>`;
+        list.appendChild(item);
+
+        if (idx < selected.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.className = 'text-amber-500 font-extrabold text-xs';
+          arrow.textContent = '→';
+          list.appendChild(arrow);
+        }
+      });
+    }
+
+    function setRealPrep(mins) {
+      realState.prepMinutes = Math.min(120, Math.max(5, mins));
+      const slider = document.getElementById('real-prep-slider');
+      if (slider) slider.value = realState.prepMinutes;
+      updateButtonStyles();
+      recalculateRealMode();
+      playGentleChime('pop');
+    }
+
+    function updateRealTravel(val) {
+      realState.travelMinutes = parseInt(val, 10);
+      document.getElementById('real-travel-val').textContent = `${realState.travelMinutes} min`;
+      recalculateRealMode();
+    }
+
+    function setRealBuffer(mins) {
+      realState.bufferMinutes = mins;
+      updateButtonStyles();
+      recalculateRealMode();
+      playGentleChime('pop');
+    }
+
+    function updateButtonStyles() {
+      document.getElementById('real-prep-val').textContent = `${realState.prepMinutes} min`;
+      document.getElementById('real-travel-val').textContent = `${realState.travelMinutes} min`;
+      document.getElementById('real-buffer-val').textContent = `${realState.bufferMinutes} min`;
+
+      const prepSlider = document.getElementById('real-prep-slider');
+      if (prepSlider) prepSlider.value = realState.prepMinutes;
+
+      document.querySelectorAll('.prep-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.val, 10);
+        if (val === realState.prepMinutes) {
+          btn.className = 'prep-btn py-2 rounded-lg text-xs font-bold border transition bg-amber-500 text-white border-amber-600 shadow-xs';
+        } else {
+          btn.className = 'prep-btn py-2 rounded-lg text-xs font-bold border transition bg-white text-amber-900 border-amber-200 hover:bg-amber-100';
+        }
+      });
+
+      document.querySelectorAll('.buffer-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.val, 10);
+        if (val === realState.bufferMinutes) {
+          btn.className = 'buffer-btn py-2 rounded-lg text-xs font-bold border transition bg-sky-600 text-white border-sky-700 shadow-xs';
+        } else {
+          btn.className = 'buffer-btn py-2 rounded-lg text-xs font-bold border transition bg-white text-sky-900 border-sky-200 hover:bg-sky-100';
+        }
+      });
+    }
+
+    // --- Logica Modale Calcolo Attività / Routine (Ordina Su/Giù, Modifica, Elimina) ---
+    let editingActivityIndex = null;
+
+    function openPrepBuilderModal() {
+      renderPrepBuilderUI();
+      document.getElementById('modal-prep-builder').classList.remove('hidden');
+      playGentleChime('pop');
+      lucide.createIcons();
+    }
+
+    function closePrepBuilderModal() {
+      document.getElementById('modal-prep-builder').classList.add('hidden');
+    }
+
+    function moveActivity(idx, direction) {
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= realState.activities.length) return;
+      const temp = realState.activities[idx];
+      realState.activities[idx] = realState.activities[targetIdx];
+      realState.activities[targetIdx] = temp;
+      persistPrepData();
+      renderPrepBuilderUI();
+      if (realState.prepMode === 'activities') {
+        renderSelectedActivityChips();
+        renderStep2ActivitiesSequence();
+      }
+      playGentleChime('pop');
+    }
+
+    function openEditActivityModal(idx) {
+      const act = realState.activities[idx];
+      if (!act) return;
+      editingActivityIndex = idx;
+      document.getElementById('edit-act-name-input').value = act.name;
+      document.getElementById('edit-act-mins-input').value = act.mins;
+      document.getElementById('modal-edit-activity').classList.remove('hidden');
+      playGentleChime('pop');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function closeEditActivityModal() {
+      editingActivityIndex = null;
+      document.getElementById('modal-edit-activity').classList.add('hidden');
+    }
+
+    function saveEditedActivity() {
+      if (editingActivityIndex === null || !realState.activities[editingActivityIndex]) {
+        closeEditActivityModal();
+        return;
+      }
+      const newName = document.getElementById('edit-act-name-input').value.trim();
+      const newMins = parseInt(document.getElementById('edit-act-mins-input').value, 10);
+
+      if (!newName) {
+        showToast('Scrivi un nome valido per l\'attività');
+        return;
+      }
+
+      const act = realState.activities[editingActivityIndex];
+      act.name = newName;
+      act.icon = pickActivityIcon(newName);
+      act.mins = Math.min(90, Math.max(1, isNaN(newMins) ? act.mins : newMins));
+
+      persistPrepData();
+      closeEditActivityModal();
+      renderPrepBuilderUI();
+      if (realState.prepMode === 'activities') {
+        renderSelectedActivityChips();
+        renderStep2ActivitiesSequence();
+      }
+      playGentleChime('success');
+      showToast(`Attività "${newName}" aggiornata`);
+    }
+
+    function deleteActivity(idx) {
+      const act = realState.activities[idx];
+      if (!act) return;
+      const removedId = act.id;
+      const removedName = act.name;
+
+      realState.activities.splice(idx, 1);
+      // Rimuove anche l'ID dalle eventuali routine salvate per evitare riferimenti orfani
+      realState.routines.forEach(rt => {
+        if (Array.isArray(rt.activityIds)) {
+          rt.activityIds = rt.activityIds.filter(id => id !== removedId);
+        }
+      });
+
+      persistPrepData();
+      renderPrepBuilderUI();
+      if (realState.prepMode === 'activities') {
+        renderSelectedActivityChips();
+        renderStep2ActivitiesSequence();
+      }
+      playGentleChime('pop');
+      showToast(`"${removedName}" eliminata`);
+    }
+
+    function renderPrepBuilderUI() {
+      const routinesBox = document.getElementById('saved-routines-list');
+      routinesBox.innerHTML = '';
+      realState.routines.forEach((rt, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'shrink-0 flex items-center bg-indigo-50 border border-indigo-200 rounded-xl overflow-hidden';
+
+        const btnLoad = document.createElement('button');
+        btnLoad.className = 'px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition';
+        btnLoad.textContent = rt.name;
+        btnLoad.onclick = () => {
+          // Riordina anche le attività secondo l'ordine salvato nella routine
+          const orderMap = new Map();
+          rt.activityIds.forEach((id, orderIdx) => orderMap.set(id, orderIdx));
+
+          realState.activities.sort((a, b) => {
+            const hasA = orderMap.has(a.id);
+            const hasB = orderMap.has(b.id);
+            if (hasA && hasB) return orderMap.get(a.id) - orderMap.get(b.id);
+            if (hasA) return -1;
+            if (hasB) return 1;
+            return 0;
+          });
+
+          realState.activities.forEach(a => {
+            a.checked = rt.activityIds.includes(a.id);
+          });
+          persistPrepData();
+          renderPrepBuilderUI();
+          playGentleChime('success');
+          showToast(`Routine "${rt.name}" caricata in ordine`);
+        };
+        wrap.appendChild(btnLoad);
+
+        if (idx >= 2) {
+          const btnDel = document.createElement('button');
+          btnDel.className = 'px-2 py-1.5 text-indigo-400 hover:text-rose-600 text-xs font-bold';
+          btnDel.innerHTML = '&times;';
+          btnDel.title = 'Elimina routine';
+          btnDel.onclick = () => {
+            realState.routines.splice(idx, 1);
+            persistPrepData();
+            renderPrepBuilderUI();
+            playGentleChime('pop');
+          };
+          wrap.appendChild(btnDel);
+        }
+        routinesBox.appendChild(wrap);
+      });
+
+      const listBox = document.getElementById('prep-activities-checklist');
+      listBox.innerHTML = '';
+      let total = 0;
+
+      if (realState.activities.length === 0) {
+        listBox.innerHTML = '<div class="text-xs text-slate-500 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">Nessuna attività presente. Aggiungine una qui sotto!</div>';
+      }
+
+      let checkedCounter = 0;
+
+      realState.activities.forEach((act, idx) => {
+        if (act.checked) {
+          total += act.mins;
+          checkedCounter += 1;
+        }
+
+        const isFirst = idx === 0;
+        const isLast = idx === realState.activities.length - 1;
+
+        const row = document.createElement('div');
+        row.className = `flex flex-col gap-2 p-2.5 rounded-xl border transition cursor-pointer ${
+          act.checked ? 'bg-amber-50 border-amber-300 shadow-2xs' : 'bg-white border-slate-200 hover:bg-slate-50'
+        }`;
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <!-- Checkbox + Numero Ordine + Icona + Nome -->
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <input type="checkbox" ${act.checked ? 'checked' : ''} class="w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
+              ${
+                act.checked
+                  ? `<span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0" title="Ordine di esecuzione">${checkedCounter}</span>`
+                  : `<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold flex items-center justify-center shrink-0">-</span>`
+              }
+              <i data-lucide="${act.icon || pickActivityIcon(act.name)}" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span class="text-sm font-semibold text-slate-800 truncate">${act.name}</span>
+            </div>
+
+            <!-- Controlli Sposta Su / Giù + Modifica + Elimina -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                class="btn-move-up w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 flex items-center justify-center transition ${isFirst ? 'opacity-35 pointer-events-none' : 'active:scale-90'}"
+                title="Sposta prima (su)"
+                aria-label="Sposta prima ${act.name}"
+              >
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-move-down w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 flex items-center justify-center transition ${isLast ? 'opacity-35 pointer-events-none' : 'active:scale-90'}"
+                title="Sposta dopo (giù)"
+                aria-label="Sposta dopo ${act.name}"
+              >
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-edit-act w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-amber-100 hover:border-amber-300 text-slate-600 hover:text-amber-800 flex items-center justify-center transition active:scale-90"
+                title="Modifica nome o minuti"
+                aria-label="Modifica ${act.name}"
+              >
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-del-act w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-rose-100 hover:border-rose-300 text-slate-600 hover:text-rose-700 flex items-center justify-center transition active:scale-90"
+                title="Elimina attività"
+                aria-label="Elimina ${act.name}"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Riga inferiore: regolazione rapida minuti -->
+          <div class="flex items-center justify-between pl-6 pt-1 border-t border-slate-200/60">
+            <span class="text-[11px] font-medium text-slate-500">Durata attività:</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="btn-dec w-7 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-xs flex items-center justify-center">-</button>
+              <span class="w-14 text-center text-xs font-extrabold text-amber-800">${act.mins} min</span>
+              <button type="button" class="btn-inc w-7 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-xs flex items-center justify-center">+</button>
+            </div>
+          </div>
+        `;
+
+        row.addEventListener('click', (e) => {
+          if (
+            e.target.closest('.btn-dec') ||
+            e.target.closest('.btn-inc') ||
+            e.target.closest('.btn-move-up') ||
+            e.target.closest('.btn-move-down') ||
+            e.target.closest('.btn-edit-act') ||
+            e.target.closest('.btn-del-act')
+          ) {
+            return;
+          }
+          act.checked = !act.checked;
+          persistPrepData();
+          renderPrepBuilderUI();
+          playGentleChime('pop');
+        });
+
+        row.querySelector('.btn-move-up').addEventListener('click', (e) => {
+          e.stopPropagation();
+          moveActivity(idx, -1);
+        });
+
+        row.querySelector('.btn-move-down').addEventListener('click', (e) => {
+          e.stopPropagation();
+          moveActivity(idx, 1);
+        });
+
+        row.querySelector('.btn-edit-act').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEditActivityModal(idx);
+        });
+
+        row.querySelector('.btn-del-act').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteActivity(idx);
+        });
+
+        row.querySelector('.btn-dec').addEventListener('click', (e) => {
+          e.stopPropagation();
+          act.mins = Math.max(1, act.mins - 5);
+          persistPrepData();
+          renderPrepBuilderUI();
+          playGentleChime('pop');
+        });
+
+        row.querySelector('.btn-inc').addEventListener('click', (e) => {
+          e.stopPropagation();
+          act.mins = Math.min(90, act.mins + 5);
+          persistPrepData();
+          renderPrepBuilderUI();
+          playGentleChime('pop');
+        });
+
+        listBox.appendChild(row);
+      });
+
+      document.getElementById('builder-total-mins').textContent = `${total} min`;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function addCustomActivity() {
+      const nameInput = document.getElementById('custom-act-name');
+      const minsInput = document.getElementById('custom-act-mins');
+      const name = nameInput.value.trim();
+      const mins = parseInt(minsInput.value, 10) || 10;
+
+      if (!name) {
+        showToast('Scrivi il nome dell\'attività');
+        return;
+      }
+
+      realState.activities.push({
+        id: 'act-' + Date.now(),
+        name,
+        icon: pickActivityIcon(name),
+        mins: Math.min(90, Math.max(1, mins)),
+        checked: true
+      });
+      nameInput.value = '';
+      persistPrepData();
+      renderPrepBuilderUI();
+      playGentleChime('success');
+      showToast(`Aggiunta: ${name} (${mins} min)`);
+    }
+
+    function pickActivityIcon(name) {
+      const text = (name || '').toLowerCase();
+
+      if (text.includes('bagno') || text.includes('wc') || text.includes('toilette')) return 'toilet';
+      if (text.includes('denti') || text.includes('spazzolino')) return 'toothbrush';
+      if (text.includes('vest') || text.includes('maglia') || text.includes('pantaloni') || text.includes('scarpe') || text.includes('giacca')) return 'shirt';
+      if (text.includes('colazione') || text.includes('caffè') || text.includes('latte') || text.includes('merenda')) return 'coffee';
+      if (text.includes('doccia')) return 'shower-head';
+      if (text.includes('zaino') || text.includes('borsa') || text.includes('chiavi') || text.includes('portafoglio') || text.includes('documenti')) return 'backpack';
+      if (text.includes('farmaco') || text.includes('medicine') || text.includes('pastiglia')) return 'pill';
+      if (text.includes('ordinare') || text.includes('riordinare') || text.includes('pulire') || text.includes('spazzare')) return 'broom';
+      if (text.includes('mangiare') || text.includes('cucinare') || text.includes('panino') || text.includes('pranzare') || text.includes('cenare')) return 'hamburger';
+      if (text.includes('piatti')) return 'droplets';
+
+      return 'check-circle';
+    }
+
+    function saveCurrentRoutine() {
+      const nameInput = document.getElementById('new-routine-name');
+      const name = nameInput.value.trim();
+      // Salva gli ID nell'esatto ordine impostato dall'utente
+      const checkedIds = realState.activities.filter(a => a.checked).map(a => a.id);
+
+      if (!name) {
+        showToast('Dai un nome alla routine (es. Mattina)');
+        return;
+      }
+      if (checkedIds.length === 0) {
+        showToast('Seleziona almeno un\'attività prima di salvare');
+        return;
+      }
+
+      realState.routines.push({ name, activityIds: checkedIds });
+      nameInput.value = '';
+      persistPrepData();
+      renderPrepBuilderUI();
+      playGentleChime('success');
+      showToast(`Routine "${name}" salvata nell'ordine scelto!`);
+    }
+
+    function applyPrepBuilderTotal() {
+      const total = realState.activities.filter(a => a.checked).reduce((acc, a) => acc + a.mins, 0);
+      realState.prepMinutes = Math.max(5, Math.min(180, total));
+      setPrepMode('activities');
+      updateButtonStyles();
+      recalculateRealMode();
+      closePrepBuilderModal();
+      playGentleChime('success');
+    }
+
+    // --- Calcolo Principale ---
+    function getPlanTimestamps() {
+      const now = new Date();
+      const currentMins = now.getHours() * 60 + now.getMinutes();
+      let targetMins = hhmmToMinutes(realState.targetTime);
+      if (targetMins < currentMins - 240) {
+        targetMins += 1440;
+      }
+      const leaveMins = targetMins - realState.travelMinutes - realState.bufferMinutes;
+      const startPrepMins = leaveMins - realState.prepMinutes;
+      return { currentMins, startPrepMins, leaveMins, targetMins };
+    }
+
+    function recalculateRealMode() {
+      const { currentMins, startPrepMins, leaveMins, targetMins } = getPlanTimestamps();
+      const nowFormatted = `Ora: ${minutesToHHMM(currentMins)}`;
+      const badge1 = document.getElementById('live-clock-badge');
+      const badge2 = document.getElementById('live-clock-badge-step2');
+      if (badge1) badge1.textContent = nowFormatted;
+      if (badge2) badge2.textContent = nowFormatted;
+
+      document.getElementById('out-prep-time').textContent = minutesToHHMM(startPrepMins);
+      document.getElementById('out-leave-time').textContent = minutesToHHMM(leaveMins);
+      document.getElementById('bar-end-label').textContent = `Arrivo ${minutesToHHMM(targetMins)}`;
+
+      const diffToPrep = startPrepMins - currentMins;
+      const diffToLeave = leaveMins - currentMins;
+
+      const statusPill = document.getElementById('real-status-pill');
+      const prepCountdown = document.getElementById('out-prep-countdown');
+      const leaveCountdown = document.getElementById('out-leave-countdown');
+      const reassuranceText = document.getElementById('reassurance-text');
+
+      if (diffToPrep > 0) {
+        prepCountdown.textContent = `tra ${diffToPrep} min`;
+        leaveCountdown.textContent = `tra ${diffToLeave} min`;
+        statusPill.textContent = 'Tempo Libero';
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        reassuranceText.innerHTML = `Puoi stare tranquillo fino alle <strong>${minutesToHHMM(startPrepMins)}</strong>. I ${realState.bufferMinutes} min extra per gli imprevisti sono già calcolati: non serve uscire prima!`;
+      } else if (diffToLeave > 0) {
+        prepCountdown.textContent = 'ADESSO!';
+        leaveCountdown.textContent = `tra ${diffToLeave} min`;
+        statusPill.textContent = 'Preparati ora';
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 animate-pulse';
+        reassuranceText.innerHTML = `È il momento di prepararti. Uscirai dalla porta alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
+      } else if (targetMins - currentMins > 0) {
+        prepCountdown.textContent = 'Fatto';
+        leaveCountdown.textContent = 'ESCI ORA!';
+        statusPill.textContent = 'In viaggio';
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 animate-pulse';
+        reassuranceText.innerHTML = `Dovresti già essere in strada! Hai ancora ${targetMins - currentMins} minuti per arrivare puntuale alle <strong>${minutesToHHMM(targetMins)}</strong>.`;
+      } else {
+        prepCountdown.textContent = '--';
+        leaveCountdown.textContent = '--';
+        statusPill.textContent = 'Orario passato';
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
+        reassuranceText.textContent = `Questo appuntamento era previsto per le ${minutesToHHMM(targetMins)}. Tocca "Modifica impostazioni" per impostare un nuovo orario.`;
+      }
+
+      const freeMins = Math.max(0, diffToPrep);
+      const totalSpan = Math.max(1, freeMins + realState.prepMinutes + realState.travelMinutes + realState.bufferMinutes);
+
+      const wFree = Math.round((freeMins / totalSpan) * 100);
+      const wPrep = Math.round((realState.prepMinutes / totalSpan) * 100);
+      const wTravel = Math.round((realState.travelMinutes / totalSpan) * 100);
+      const wBuffer = Math.max(5, 100 - wFree - wPrep - wTravel);
+
+      document.getElementById('bar-free').style.width = `${wFree}%`;
+      document.getElementById('bar-free').textContent = wFree > 14 ? `${freeMins}m` : '';
+
+      document.getElementById('bar-prep').style.width = `${wPrep}%`;
+      document.getElementById('bar-prep').textContent = wPrep > 12 ? `${realState.prepMinutes}m` : '';
+
+      document.getElementById('bar-travel').style.width = `${wTravel}%`;
+      document.getElementById('bar-travel').textContent = wTravel > 12 ? `${realState.travelMinutes}m` : '';
+
+      document.getElementById('bar-buffer').style.width = `${wBuffer}%`;
+      document.getElementById('bar-buffer').textContent = wBuffer > 10 ? `${realState.bufferMinutes}m` : '';
+
+      renderStep2ActivitiesSequence();
+
+      if (realState.monitorActive) {
+        if (diffToPrep === 0 && !realState.notifiedPrep) {
+          realState.notifiedPrep = true;
+          playGentleChime('alert');
+          showToast(`Sono le ${minutesToHHMM(startPrepMins)}: inizia a prepararti!`);
+        }
+        if (diffToLeave === 0 && !realState.notifiedLeave) {
+          realState.notifiedLeave = true;
+          playGentleChime('alert');
+          showToast(`Sono le ${minutesToHHMM(leaveMins)}: è ora di uscire di casa!`);
+        }
+      }
+    }
+
+    function toggleActiveMonitor() {
+      realState.monitorActive = !realState.monitorActive;
+      const btn = document.getElementById('btn-toggle-alarm');
+      const label = document.getElementById('btn-alarm-label');
+
+      if (realState.monitorActive) {
+        playGentleChime('alert');
+        btn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition bg-emerald-600 hover:bg-emerald-700 text-white';
+        label.textContent = 'Avviso sonoro ATTIVO (ti avviso io!)';
+        showToast('Perfetto! Tieni aperta l\'app: ti avviso io quando prepararti.');
+      } else {
+        playGentleChime('pop');
+        btn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition bg-indigo-600 hover:bg-indigo-700 text-white';
+        label.textContent = 'Attiva avviso sonoro per preparazione e uscita';
+      }
+    }
+
+    // =========================================================================
+    // 4. SIMULATORE ANIMATO DELL'OROLOGIO SU RICHIESTA
+    // =========================================================================
+    const simState = {
+      rafId: null,
+      isPlaying: false,
+      startMins: 0,
+      prepStartMins: 0,
+      leaveMins: 0,
+      arrivalMins: 0,
+      targetMins: 0,
+      currentSimMins: 0,
+      lastFrameTime: 0,
+      durationMs: 5200
+    };
+
+    function openClockSimulator() {
+      const { currentMins, startPrepMins, leaveMins, targetMins } = getPlanTimestamps();
+      const effectiveStart = currentMins >= targetMins ? Math.min(startPrepMins - 15, targetMins - 45) : currentMins;
+      const totalSpan = Math.max(15, targetMins - effectiveStart);
+      simState.durationMs = Math.min(45000, Math.max(12000, totalSpan * 700));
+      simState.startMins = effectiveStart;
+      simState.prepStartMins = startPrepMins;
+      simState.leaveMins = leaveMins;
+      simState.arrivalMins = targetMins - realState.bufferMinutes;
+      simState.targetMins = targetMins;
+      simState.currentSimMins = effectiveStart;
+
+      document.getElementById('modal-clock-sim').classList.remove('hidden');
+      playGentleChime('clock_start');
+      restartClockSimulation(false);
+    }
+
+    function closeClockSimulator() {
+      simState.isPlaying = false;
+      if (simState.rafId) cancelAnimationFrame(simState.rafId);
+      document.getElementById('modal-clock-sim').classList.add('hidden');
+      playGentleChime('clock_end');
+    }
+
+    function restartClockSimulation(withSound = true) {
+      if (simState.rafId) cancelAnimationFrame(simState.rafId);
+      simState.currentSimMins = simState.startMins;
+      simState.isPlaying = true;
+      simState.lastFrameTime = performance.now();
+      if (withSound) playGentleChime('clock_start');
+      updateSimPlayPauseBtn();
+      simState.rafId = requestAnimationFrame(stepClockSimulation);
+    }
+
+    function toggleSimPlayPause() {
+      if (simState.currentSimMins >= simState.targetMins) {
+        restartClockSimulation(true);
+        return;
+      }
+      simState.isPlaying = !simState.isPlaying;
+      playGentleChime('pop');
+      updateSimPlayPauseBtn();
+      if (simState.isPlaying) {
+        simState.lastFrameTime = performance.now();
+        simState.rafId = requestAnimationFrame(stepClockSimulation);
+      }
+    }
+
+    function updateSimPlayPauseBtn() {
+      const btn = document.getElementById('btn-sim-playpause');
+      if (simState.isPlaying) {
+        btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i><span>Pausa</span>';
+      } else {
+        btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Riprendi</span>';
+      }
+      lucide.createIcons();
+    }
+
+    function stepClockSimulation(now) {
+      if (!simState.isPlaying) return;
+      const dt = now - simState.lastFrameTime;
+      simState.lastFrameTime = now;
+
+      const totalSpan = Math.max(1, simState.targetMins - simState.startMins);
+      const minsPerMs = totalSpan / simState.durationMs;
+      simState.currentSimMins += dt * minsPerMs;
+
+      if (simState.currentSimMins >= simState.targetMins) {
+        simState.currentSimMins = simState.targetMins;
+        simState.isPlaying = false;
+        playGentleChime('success');
+        updateSimPlayPauseBtn();
+      }
+
+      drawClockFrame(simState.currentSimMins);
+
+      if (simState.isPlaying) {
+        simState.rafId = requestAnimationFrame(stepClockSimulation);
+      }
+    }
+
+    function polarToCartesian(cx, cy, r, angleInDegrees) {
+      const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
+      return {
+        x: cx + r * Math.cos(angleInRadians),
+        y: cy + r * Math.sin(angleInRadians)
+      };
+    }
+
+    function describeArc(cx, cy, r, startAngle, endAngle) {
+      const diff = endAngle - startAngle;
+      if (diff <= 0.1) return '';
+      if (diff >= 359.9) {
+        const p1 = polarToCartesian(cx, cy, r, startAngle);
+        const p2 = polarToCartesian(cx, cy, r, startAngle + 180);
+        return `M ${p1.x} ${p1.y} A ${r} ${r} 0 1 1 ${p2.x} ${p2.y} A ${r} ${r} 0 1 1 ${p1.x} ${p1.y}`;
+      }
+      const start = polarToCartesian(cx, cy, r, startAngle);
+      const end = polarToCartesian(cx, cy, r, endAngle);
+      const largeArcFlag = diff <= 180 ? '0' : '1';
+      return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
+    }
+
+    function drawClockFrame(simMins) {
+      const svg = document.getElementById('analog-clock-svg');
+      const showMinuteRing = document.getElementById('toggle-minute-ring').checked;
+      const cx = 150;
+      const cy = 150;
+      const clockRadius = showMinuteRing ? 114 : 132;
+
+      let phaseName = 'Tempo libero';
+      let phaseColor = '#10b981';
+      let badgeClass = 'bg-emerald-100 text-emerald-800';
+
+      if (simMins >= simState.arrivalMins) {
+        phaseName = 'Tempo extra per gli imprevisti';
+        phaseColor = '#0ea5e9';
+        badgeClass = 'bg-sky-100 text-sky-800';
+      } else if (simMins >= simState.leaveMins) {
+        phaseName = 'In viaggio';
+        phaseColor = '#f43f5e';
+        badgeClass = 'bg-rose-100 text-rose-800';
+      } else if (simMins >= simState.prepStartMins) {
+        phaseName = 'Preparazione';
+        phaseColor = '#f59e0b';
+        badgeClass = 'bg-amber-100 text-amber-900';
+      }
+
+      document.getElementById('sim-digital-clock').textContent = minutesToHHMM(simMins);
+      const badge = document.getElementById('sim-phase-badge');
+      badge.textContent = simMins >= simState.targetMins ? `Arrivo puntuale (${minutesToHHMM(simState.targetMins)})` : phaseName;
+      badge.className = `mt-2 text-xs font-extrabold uppercase tracking-wide px-3 py-1 rounded-full ${badgeClass}`;
+
+      let svgContent = '';
+
+      if (showMinuteRing) {
+        svgContent += `<circle cx="${cx}" cy="${cy}" r="142" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />`;
+        for (let m = 5; m <= 60; m += 5) {
+          const deg = m * 6;
+          const pos = polarToCartesian(cx, cy, 130, deg);
+          const label = String(m).padStart(2, '0');
+          svgContent += `<text x="${pos.x}" y="${pos.y}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#475569">${label}</text>`;
+        }
+      }
+
+      svgContent += `<circle cx="${cx}" cy="${cy}" r="${clockRadius}" fill="#ffffff" stroke="#1e293b" stroke-width="4" />`;
+
+      const currentHourBase = Math.floor(simMins / 60) * 60;
+      const segments = [
+        { from: simState.startMins, to: simState.prepStartMins, color: '#10b981' },
+        { from: simState.prepStartMins, to: simState.leaveMins, color: '#fbbf24' },
+        { from: simState.leaveMins, to: simState.arrivalMins, color: '#f43f5e' },
+        { from: simState.arrivalMins, to: simState.targetMins, color: '#0ea5e9' }
+      ];
+
+      const arcR = clockRadius - 10;
+      segments.forEach(seg => {
+        const clampedEnd = Math.min(simMins, seg.to);
+        if (clampedEnd > seg.from) {
+          const visStart = Math.max(seg.from, currentHourBase);
+          const visEnd = Math.min(clampedEnd, currentHourBase + 60);
+          if (visEnd > visStart) {
+            const a1 = ((visStart % 60) / 60) * 360;
+            const a2 = ((visEnd - currentHourBase) / 60) * 360;
+            const d = describeArc(cx, cy, arcR, a1, a2);
+            if (d) {
+              svgContent += `<path d="${d}" fill="none" stroke="${seg.color}" stroke-width="12" stroke-linecap="butt" opacity="0.85" />`;
+            }
+          }
+        }
+      });
+
+      for (let h = 1; h <= 12; h++) {
+        const deg = h * 30;
+        const tickOuter = polarToCartesian(cx, cy, clockRadius - 3, deg);
+        const tickInner = polarToCartesian(cx, cy, clockRadius - 10, deg);
+        svgContent += `<line x1="${tickInner.x}" y1="${tickInner.y}" x2="${tickOuter.x}" y2="${tickOuter.y}" stroke="#334155" stroke-width="2.5" />`;
+
+        const numPos = polarToCartesian(cx, cy, clockRadius - 24, deg);
+        svgContent += `<text x="${numPos.x}" y="${numPos.y}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#0f172a">${h}</text>`;
+      }
+
+      const minuteAngle = (simMins % 60) * 6;
+      const hourAngle = ((simMins % 720) / 60) * 30;
+
+      const hourTip = polarToCartesian(cx, cy, clockRadius * 0.52, hourAngle);
+      const minTip = polarToCartesian(cx, cy, clockRadius * 0.78, minuteAngle);
+
+      svgContent += `<line x1="${cx}" y1="${cy}" x2="${hourTip.x}" y2="${hourTip.y}" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round" />`;
+      svgContent += `<line x1="${cx}" y1="${cy}" x2="${minTip.x}" y2="${minTip.y}" stroke="${phaseColor}" stroke-width="4" stroke-linecap="round" />`;
+      svgContent += `<circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a" stroke="#ffffff" stroke-width="2" />`;
+
+      svg.innerHTML = svgContent;
+    }
+
+    // =========================================================================
+    // 5. GESTIONE MODALE PREFERITI (AGGIUNGI, MODIFICA, ELIMINA)
+    // =========================================================================
+    let editingPresetIndex = null;
+
+    function persistPresets() {
+      try {
+        localStorage.setItem('ok_tempo_presets', JSON.stringify(realState.presets));
+      } catch (e) {}
+    }
+
+    function openSavePresetModal() {
+      editingPresetIndex = null;
+      document.getElementById('modal-preset-title').textContent = 'Salva posto abituale';
+      document.getElementById('modal-preset-desc').textContent = 'Salva questi tempi per richiamarli con un solo tocco la prossima volta senza doverli ricalcolare.';
+      document.getElementById('btn-save-preset-confirm').textContent = 'Salva';
+      document.getElementById('preset-name-input').value = '';
+      document.getElementById('preset-target-input').value = realState.targetTime;
+      document.getElementById('preset-prep-input').value = realState.prepMinutes;
+      document.getElementById('preset-travel-input').value = realState.travelMinutes;
+      document.getElementById('preset-buffer-input').value = realState.bufferMinutes;
+      document.getElementById('modal-preset').classList.remove('hidden');
+      playGentleChime('pop');
+    }
+
+    function openEditPresetModal(idx) {
+      const p = realState.presets[idx];
+      if (!p) return;
+      editingPresetIndex = idx;
+      document.getElementById('modal-preset-title').textContent = 'Modifica posto abituale';
+      document.getElementById('modal-preset-desc').textContent = 'Aggiorna nome, ora di arrivo o durate per questo posto abituale.';
+      document.getElementById('btn-save-preset-confirm').textContent = 'Aggiorna';
+      document.getElementById('preset-name-input').value = p.name;
+      document.getElementById('preset-target-input').value = p.target;
+      document.getElementById('preset-prep-input').value = p.prep;
+      document.getElementById('preset-travel-input').value = p.travel;
+      document.getElementById('preset-buffer-input').value = p.buffer;
+      document.getElementById('modal-preset').classList.remove('hidden');
+      playGentleChime('pop');
+    }
+
+    function closeSavePresetModal() {
+      editingPresetIndex = null;
+      document.getElementById('modal-preset').classList.add('hidden');
+    }
+
+    function saveNewPreset() {
+      const name = document.getElementById('preset-name-input').value.trim();
+      if (!name) {
+        showToast('Scrivi un nome per il posto (es. Lavoro)');
+        return;
+      }
+
+      const targetVal = document.getElementById('preset-target-input').value || realState.targetTime;
+      const prepVal = Math.max(0, Math.min(120, parseInt(document.getElementById('preset-prep-input').value, 10) || 0));
+      const travelVal = Math.max(1, Math.min(180, parseInt(document.getElementById('preset-travel-input').value, 10) || 5));
+      const bufferVal = Math.max(0, Math.min(60, parseInt(document.getElementById('preset-buffer-input').value, 10) || 0));
+
+      const presetData = {
+        name,
+        target: targetVal,
+        prep: prepVal,
+        travel: travelVal,
+        buffer: bufferVal
+      };
+
+      if (typeof editingPresetIndex === 'number' && realState.presets[editingPresetIndex]) {
+        realState.presets[editingPresetIndex] = presetData;
+        editingPresetIndex = null;
+        persistPresets();
+        renderPresets();
+        applyPresetToCurrentView(presetData);
+        closeSavePresetModal();
+        playGentleChime('success');
+        showToast(`"${name}" aggiornato!`);
+        return;
+      }
+
+      realState.presets.unshift(presetData);
+      if (realState.presets.length > 6) realState.presets.pop();
+      persistPresets();
+      renderPresets();
+      closeSavePresetModal();
+      playGentleChime('success');
+      showToast(`"${name}" salvato nei tuoi posti abituali!`);
+    }
+
+    function deletePreset(idx) {
+      const target = realState.presets[idx];
+      if (!target) return;
+      realState.presets.splice(idx, 1);
+      persistPresets();
+      renderPresets();
+      playGentleChime('pop');
+      showToast(`"${target.name}" eliminato`);
+    }
+
+    // =========================================================================
+    // 6. GENERATORE DINAMICO "ALLENATI CON LE PROVE" (5 MECCANICHE CASUALI)
+    // =========================================================================
+    const trainingPlaces = [
+      { id: 'fermata', name: 'alla fermata del bus', title: 'Fermata del Bus', context: 'Il bus passa' },
+      { id: 'stazione', name: 'in stazione', title: 'Treno in Stazione', context: 'Il treno parte' },
+      { id: 'scuola', name: 'a scuola', title: 'Ingresso a Scuola', context: 'La campanella suona' },
+      { id: 'centro', name: 'al centro diurno', title: 'Attività al Centro', context: "L'attività inizia" },
+      { id: 'palestra', name: 'in palestra', title: 'Allenamento in Palestra', context: 'La lezione inizia' },
+      { id: 'dentista', name: 'dal dentista', title: 'Visita dal Dentista', context: 'La visita è fissata' },
+      { id: 'tirocinio', name: 'al laboratorio di lavoro', title: 'Turno al Laboratorio', context: 'Il turno comincia' },
+      { id: 'commissione', name: 'alle poste per una commissione', title: 'Commissione alle Poste', context: 'Hai prenotato il turno' }
+    ];
+
+    const trainingState = {
+      score: 0,
+      streak: 0,
+      selectedOptionIndex: null,
+      answered: false,
+      currentQuestion: null,
+      lastPlaceId: null,
+      lastDeadlineMins: null,
+      lastMechanic: null
+    };
+
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Genera 4 orari distinti (1 corretto + 3 distrattori plausibili ma sbagliati)
+    function buildTimeOptions(correctMins, candidateOffsets) {
+      const unique = new Set([correctMins]);
+      const shuffledOffsets = shuffleArray(candidateOffsets);
+      for (const off of shuffledOffsets) {
+        if (unique.size >= 4) break;
+        const cand = ((correctMins + off) % 1440 + 1440) % 1440;
+        unique.add(cand);
+      }
+      let step = 5;
+      while (unique.size < 4) {
+        unique.add(((correctMins + step) % 1440 + 1440) % 1440);
+        step += 5;
+      }
+      return shuffleArray(Array.from(unique)).map((mins) => ({
+        label: minutesToHHMM(mins),
+        isCorrect: mins === correctMins
+      }));
+    }
+
+    /**
+     * Genera ogni volta una domanda nuova e coerente scegliendo tra 5 meccaniche diverse
+     */
+    function generateTrainingQuestion() {
+      // 1. Scegli luogo + orario scadenza evitando la stessa coppia due volte di fila
+      let place = randomItem(trainingPlaces);
+      let deadlineHour = 8 + Math.floor(Math.random() * 12); // dalle 08:00 alle 19:00
+      let deadlineQuarter = randomItem([0, 10, 15, 20, 30, 40, 45, 50]);
+      let deadlineMins = deadlineHour * 60 + deadlineQuarter;
+
+      let safetyCounter = 0;
+      while (
+        place.id === trainingState.lastPlaceId &&
+        deadlineMins === trainingState.lastDeadlineMins &&
+        safetyCounter < 15
+      ) {
+        place = randomItem(trainingPlaces);
+        deadlineHour = 8 + Math.floor(Math.random() * 12);
+        deadlineQuarter = randomItem([0, 10, 15, 20, 30, 40, 45, 50]);
+        deadlineMins = deadlineHour * 60 + deadlineQuarter;
+        safetyCounter++;
+      }
+
+      // 2. Scegli meccanica (evitando la stessa identica meccanica due volte di fila se possibile)
+      const mechanics = ['backward_departure', 'on_time_check', 'compare_routes', 'two_legs_prep', 'sudden_change'];
+      let mechanic = randomItem(mechanics);
+      if (mechanic === trainingState.lastMechanic) {
+        mechanic = randomItem(mechanics.filter(m => m !== trainingState.lastMechanic));
+      }
+
+      trainingState.lastPlaceId = place.id;
+      trainingState.lastDeadlineMins = deadlineMins;
+      trainingState.lastMechanic = mechanic;
+
+      const deadlineStr = minutesToHHMM(deadlineMins);
+
+      // =====================================================================
+      // MECCANICA 1: Partenza a ritroso (Scadenza - Tragitto - Margine)
+      // =====================================================================
+      if (mechanic === 'backward_departure') {
+        const travel = randomItem([10, 15, 20, 25, 30, 35]);
+        const buffer = randomItem([5, 10, 15]);
+        const correctLeave = deadlineMins - travel - buffer;
+
+        return {
+          badge: 'Sfida 1 • Calcolo a ritroso',
+          title: place.title,
+          story: `${place.context} alle ${deadlineStr}. Per arrivare ${place.name} ci vogliono ${travel} minuti di tragitto, e vuoi tenere ${buffer} minuti extra per gli imprevisti.`,
+          cards: [
+            { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
+            { label: 'Tempo tragitto', value: `${travel} min`, color: 'rose' },
+            { label: 'Extra imprevisti', value: `${buffer} min`, color: 'sky' },
+            { label: 'Destinazione', value: place.title, color: 'amber' }
+          ],
+          questionText: 'Entro che ora devi USCIRE DI CASA per arrivare sereno?',
+          hint: `Parti dalle ${deadlineStr} e torna indietro di ${travel + buffer} minuti (${travel} + ${buffer}).`,
+          options: buildTimeOptions(correctLeave, [-20, -15, -10, +5, +10, +15, +20]),
+          explanationOk: `Ottimo calcolo! Togliendo ${travel} min di tragitto e ${buffer} min di margine dalle ${deadlineStr}, esci alle ${minutesToHHMM(correctLeave)}.`,
+          explanationKo: `Partendo dalle ${deadlineStr} e togliendo ${travel + buffer} minuti totali (${travel} min tragitto + ${buffer} min extra), l'orario giusto per uscire è ${minutesToHHMM(correctLeave)}.`,
+          formula: `${deadlineStr} − ${travel} min − ${buffer} min = ${minutesToHHMM(correctLeave)}`
+        };
+      }
+
+      // =====================================================================
+      // MECCANICA 2: Verifica puntualità (In tempo o in ritardo?)
+      // =====================================================================
+      if (mechanic === 'on_time_check') {
+        const prep = randomItem([10, 15, 20]);
+        const travel = randomItem([15, 20, 25, 30]);
+        const totalNeeded = prep + travel;
+        const delta = randomItem([-15, -10, -5, 0, 5, 10, 15]);
+        const availableMins = Math.max(15, totalNeeded + delta);
+        const nowMins = deadlineMins - availableMins;
+        const nowStr = minutesToHHMM(nowMins);
+        const arrivalMins = nowMins + totalNeeded;
+        const arrivalStr = minutesToHHMM(arrivalMins);
+        const diff = deadlineMins - arrivalMins;
+
+        let correctLabel = '';
+        if (diff >= 10) {
+          correctLabel = `Sì, arrivo con ${diff} min di anticipo`;
+        } else if (diff > 0) {
+          correctLabel = `Sì, arrivo giusto in tempo (${diff} min prima)`;
+        } else if (diff === 0) {
+          correctLabel = `Sì, arrivo alle ${deadlineStr} spaccate`;
+        } else {
+          correctLabel = `No, arrivo con ${Math.abs(diff)} min di ritardo`;
+        }
+
+        const distractors = [
+          `Sì, arrivo con ${Math.abs(diff) + 10} min di anticipo`,
+          `No, arrivo con ${Math.abs(diff) + 5} min di ritardo`,
+          diff >= 0
+            ? `No, arrivo con 10 min di ritardo`
+            : `Sì, arrivo con 10 min di anticipo`
+        ];
+
+        const options = shuffleArray([
+          { label: correctLabel, isCorrect: true },
+          ...distractors.map(d => ({ label: d, isCorrect: false }))
+        ]);
+
+        return {
+          badge: 'Sfida 2 • Sei in tempo?',
+          title: place.title,
+          story: `Adesso sono le ${nowStr} e devi essere ${place.name} entro le ${deadlineStr}. Ti servono ${prep} minuti per prepararti e ${travel} minuti per il tragitto.`,
+          cards: [
+            { label: 'Ora attuale', value: nowStr, color: 'emerald' },
+            { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
+            { label: 'Preparazione', value: `${prep} min`, color: 'amber' },
+            { label: 'Tragitto', value: `${travel} min`, color: 'rose' }
+          ],
+          questionText: 'Se inizi subito a prepararti, riesci ad arrivare in tempo?',
+          hint: `Somma preparazione + tragitto (${prep} + ${travel} = ${totalNeeded} min) e aggiungili alle ${nowStr}.`,
+          options,
+          explanationOk: `Esatto! Dalle ${nowStr} più ${totalNeeded} minuti arrivi alle ${arrivalStr}, rispetto alle ${deadlineStr}.`,
+          explanationKo: `Facendo la somma: ${prep} min + ${travel} min = ${totalNeeded} minuti. Partendo dalle ${nowStr}, arrivi alle ${arrivalStr} (scadenza ${deadlineStr}).`,
+          formula: `${nowStr} + ${prep} min + ${travel} min = arrivo alle ${arrivalStr}`
+        };
+      }
+
+      // =====================================================================
+      // MECCANICA 3: Confronto tra due opzioni/mezzi rispetto alla scadenza
+      // =====================================================================
+      if (mechanic === 'compare_routes') {
+        const walkMins = randomItem([25, 30, 35, 40]);
+        const busMins = randomItem([10, 15]);
+        const busWait = randomItem([5, 10]);
+        const totalBus = busMins + busWait;
+        const scenarioType = randomItem(['only_bus', 'both_ok_walk_better', 'only_walk']);
+        let availableMins = 30;
+        let correctLabel = '';
+        let explain = '';
+
+        if (scenarioType === 'only_bus') {
+          availableMins = totalBus + 5;
+          correctLabel = `Prendere il bus (${totalBus} min tot): arrivo in tempo`;
+          explain = `A piedi servono ${walkMins} min (arriveresti tardi), mentre col bus ci metti ${busMins} + ${busWait} = ${totalBus} min e arrivi puntuale!`;
+        } else if (scenarioType === 'only_walk') {
+          const longBusTotal = walkMins + 10;
+          availableMins = walkMins + 5;
+          correctLabel = `Andare a piedi (${walkMins} min): arrivo prima del bus`;
+          explain = `Aspettando il bus ci metteresti ${longBusTotal} minuti, mentre a piedi in ${walkMins} minuti sei già ${place.name}!`;
+        } else {
+          availableMins = walkMins + 10;
+          correctLabel = `Vanno bene entrambi: ho ${availableMins} minuti disponibili`;
+          explain = `Hai ${availableMins} minuti prima delle ${deadlineStr}: sia a piedi (${walkMins} min) sia col bus (${totalBus} min) arrivi senza problemi!`;
+        }
+
+        const nowMins = deadlineMins - availableMins;
+        const nowStr = minutesToHHMM(nowMins);
+
+        const rawDistractors = [
+          `Andare a piedi (${walkMins} min): ci metto meno`,
+          `Prendere il bus (${totalBus} min tot): arrivo in tempo`,
+          `Vanno bene entrambi: ho ${availableMins} minuti disponibili`,
+          `Nessuna delle due: serve comunque un taxi`
+        ].filter(item => item !== correctLabel);
+
+        const options = shuffleArray([
+          { label: correctLabel, isCorrect: true },
+          ...rawDistractors.slice(0, 3).map(d => ({ label: d, isCorrect: false }))
+        ]);
+
+        return {
+          badge: 'Sfida 3 • Confronto opzioni',
+          title: place.title,
+          story: `Sono le ${nowStr} e sei già pronto sulla porta. Devi arrivare ${place.name} entro le ${deadlineStr}. Puoi andare a piedi (${walkMins} min) oppure prendere il bus (${busWait} min di attesa + ${busMins} min di corsa).`,
+          cards: [
+            { label: 'Ora attuale', value: nowStr, color: 'emerald' },
+            { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
+            { label: 'Opzione A: Piedi', value: `${walkMins} min`, color: 'amber' },
+            { label: 'Opzione B: Bus', value: `${busWait}+${busMins} min`, color: 'sky' }
+          ],
+          questionText: 'Qual è la scelta giusta rispetto alla scadenza?',
+          hint: `Calcola quanti minuti mancano alle ${deadlineStr} (sono ${availableMins} min) e confronta le due durate.`,
+          options,
+          explanationOk: `Scelta intelligente! ${explain}`,
+          explanationKo: `Confrontando i minuti disponibili (${availableMins} min fino alle ${deadlineStr}): ${explain}`,
+          formula: `Tempo disponibile: ${availableMins} min (dalle ${nowStr} alle ${deadlineStr})`
+        };
+      }
+
+      // =====================================================================
+      // MECCANICA 4: Somma di due tappe prima dell'orario limite
+      // =====================================================================
+      if (mechanic === 'two_legs_prep') {
+        const prep = randomItem([10, 15, 20]);
+        const leg1 = randomItem([10, 15, 20]);
+        const leg2 = randomItem([10, 15, 20]);
+        const totalAll = prep + leg1 + leg2;
+        const correctStart = deadlineMins - totalAll;
+
+        return {
+          badge: 'Sfida 4 • Somma delle tappe',
+          title: place.title,
+          story: `Devi arrivare ${place.name} alle ${deadlineStr}. Prima però devi prepararti (${prep} min), fare la prima tappa fino alla fermata (${leg1} min) e poi la seconda tappa fino a destinazione (${leg2} min).`,
+          cards: [
+            { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
+            { label: 'Preparazione', value: `${prep} min`, color: 'amber' },
+            { label: 'Tappa 1', value: `${leg1} min`, color: 'rose' },
+            { label: 'Tappa 2', value: `${leg2} min`, color: 'sky' }
+          ],
+          questionText: 'A che ora devi INIZIARE A PREPARARTI per fare tutto?',
+          hint: `Somma tutte e tre le durate (${prep} + ${leg1} + ${leg2} = ${totalAll} min) e sottraile dalle ${deadlineStr}.`,
+          options: buildTimeOptions(correctStart, [-20, -15, -10, +5, +10, +15, +20]),
+          explanationOk: `Bravissimo! Sommando ${prep} + ${leg1} + ${leg2} = ${totalAll} minuti e tornando indietro dalle ${deadlineStr}, inizi alle ${minutesToHHMM(correctStart)}.`,
+          explanationKo: `La somma totale è ${prep} + ${leg1} + ${leg2} = ${totalAll} minuti. Togliendo ${totalAll} min dalle ${deadlineStr}, devi iniziare alle ${minutesToHHMM(correctStart)}.`,
+          formula: `${deadlineStr} − (${prep} + ${leg1} + ${leg2} min) = ${minutesToHHMM(correctStart)}`
+        };
+      }
+
+      // =====================================================================
+      // MECCANICA 5: Variazione improvvisa di orario o durata (Imprevisto!)
+      // =====================================================================
+      const baseTravel = randomItem([15, 20, 25]);
+      const extraDelay = randomItem([10, 15]);
+      const shiftType = randomItem(['traffic', 'earlier_event']);
+
+      if (shiftType === 'traffic') {
+        const totalTravel = baseTravel + extraDelay;
+        const correctLeave = deadlineMins - totalTravel;
+        return {
+          badge: 'Sfida 5 • Cambio di programma',
+          title: `${place.title} (Imprevisto)`,
+          story: `Dovevi essere ${place.name} alle ${deadlineStr} con un tragitto normale di ${baseTravel} minuti. Però c'è un lavoro stradale che aggiunge ${extraDelay} minuti al percorso!`,
+          cards: [
+            { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
+            { label: 'Tragitto solito', value: `${baseTravel} min`, color: 'emerald' },
+            { label: 'Ritardo stradale', value: `+${extraDelay} min`, color: 'rose' },
+            { label: 'Nuovo tragitto', value: `${totalTravel} min`, color: 'amber' }
+          ],
+          questionText: 'Con questo imprevisto, a che ora devi partire adesso?',
+          hint: `Il nuovo tragitto dura ${baseTravel} + ${extraDelay} = ${totalTravel} minuti. Sottraili dalle ${deadlineStr}.`,
+          options: buildTimeOptions(correctLeave, [-15, -10, +5, +10, +15, +20]),
+          explanationOk: `Ottimo adattamento! Con ${extraDelay} minuti in più il viaggio dura ${totalTravel} min: partendo alle ${minutesToHHMM(correctLeave)} gestisci l'imprevisto senza ansia.`,
+          explanationKo: `Aggiungendo ${extraDelay} minuti al tragitto solito (${baseTravel} + ${extraDelay} = ${totalTravel} min), devi partire alle ${minutesToHHMM(correctLeave)}.`,
+          formula: `${deadlineStr} − (${baseTravel} + ${extraDelay} min) = ${minutesToHHMM(correctLeave)}`
+        };
+      } else {
+        const newDeadlineMins = deadlineMins - extraDelay;
+        const newDeadlineStr = minutesToHHMM(newDeadlineMins);
+        const correctLeave = newDeadlineMins - baseTravel;
+        return {
+          badge: 'Sfida 5 • Cambio di programma',
+          title: `${place.title} (Anticipo)`,
+          story: `L'appuntamento ${place.name} delle ${deadlineStr} è stato anticipato di ${extraDelay} minuti (quindi alle ${newDeadlineStr}). Il tuo tragitto resta di ${baseTravel} minuti.`,
+          cards: [
+            { label: 'Vecchio orario', value: deadlineStr, color: 'slate' },
+            { label: 'Anticipo', value: `−${extraDelay} min`, color: 'amber' },
+            { label: 'Nuovo limite', value: newDeadlineStr, color: 'indigo' },
+            { label: 'Tragitto', value: `${baseTravel} min`, color: 'rose' }
+          ],
+          questionText: 'A che ora devi partire per il nuovo orario?',
+          hint: `Il nuovo orario limite è ${newDeadlineStr}. Togli i ${baseTravel} minuti di tragitto.`,
+          options: buildTimeOptions(correctLeave, [-15, -10, +5, +10, +15, +20]),
+          explanationOk: `Perfetto! Il nuovo limite è ${newDeadlineStr} e togliendo ${baseTravel} min di tragitto parti alle ${minutesToHHMM(correctLeave)}.`,
+          explanationKo: `Anticipando di ${extraDelay} minuti, l'appuntamento passa alle ${newDeadlineStr}. Togliendo ${baseTravel} min di viaggio, devi partire alle ${minutesToHHMM(correctLeave)}.`,
+          formula: `${newDeadlineStr} − ${baseTravel} min = ${minutesToHHMM(correctLeave)}`
+        };
+      }
+    }
+
+    function loadGymScenario() {
+      const q = generateTrainingQuestion();
+      trainingState.currentQuestion = q;
+      trainingState.selectedOptionIndex = null;
+      trainingState.answered = false;
+
+      document.getElementById('gym-level-badge').textContent = q.badge;
+      document.getElementById('gym-scenario-title').textContent = q.title;
+      document.getElementById('gym-story').textContent = q.story;
+
+      const streakBadge = document.getElementById('gym-streak-badge');
+      if (trainingState.streak > 0) {
+        streakBadge.textContent = `Serie positiva: ${trainingState.streak}`;
+        streakBadge.classList.remove('hidden');
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      // Render cards dinamiche
+      const cardsGrid = document.getElementById('gym-cards-grid');
+      cardsGrid.innerHTML = '';
+      const colorStyles = {
+        indigo: 'bg-indigo-50 border-indigo-200 text-indigo-700 value:text-indigo-950',
+        amber: 'bg-amber-50 border-amber-200 text-amber-700 value:text-amber-950',
+        rose: 'bg-rose-50 border-rose-200 text-rose-700 value:text-rose-950',
+        sky: 'bg-sky-50 border-sky-200 text-sky-700 value:text-sky-950',
+        emerald: 'bg-emerald-50 border-emerald-200 text-emerald-700 value:text-emerald-950',
+        slate: 'bg-slate-100 border-slate-200 text-slate-600 value:text-slate-900'
+      };
+
+      q.cards.forEach(c => {
+        const style = colorStyles[c.color] || colorStyles.indigo;
+        const [bgBorderText, valColorPart] = style.split(' value:');
+        const card = document.createElement('div');
+        card.className = `${bgBorderText} border rounded-xl p-3`;
+        card.innerHTML = `
+          <div class="text-[11px] font-bold uppercase">${c.label}</div>
+          <div class="text-lg font-extrabold ${valColorPart} mt-0.5 leading-tight">${c.value}</div>
+        `;
+        cardsGrid.appendChild(card);
+      });
+
+      document.getElementById('gym-question-text').textContent = q.questionText;
+      document.getElementById('gym-question-hint').textContent = q.hint;
+
+      // Render opzioni di risposta
+      const optionsGrid = document.getElementById('gym-options-grid');
+      optionsGrid.innerHTML = '';
+      const hasLongLabels = q.options.some(o => o.label.length > 12);
+      optionsGrid.className = hasLongLabels ? 'grid grid-cols-1 gap-2.5' : 'grid grid-cols-2 gap-2.5';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt.label;
+        btn.className = hasLongLabels
+          ? 'py-3 px-4 rounded-xl text-sm font-bold text-left border-2 border-slate-200 bg-slate-50 text-slate-800 hover:border-indigo-400 transition active:scale-98'
+          : 'py-3.5 px-4 rounded-xl text-base font-extrabold text-center border-2 border-slate-200 bg-slate-50 text-slate-800 hover:border-indigo-400 transition active:scale-95';
+
+        btn.onclick = () => {
+          if (trainingState.answered) return;
+          trainingState.selectedOptionIndex = idx;
+          playGentleChime('pop');
+
+          Array.from(optionsGrid.children).forEach((child, cIdx) => {
+            const baseClass = hasLongLabels
+              ? 'py-3 px-4 rounded-xl text-sm font-bold text-left border-2 transition'
+              : 'py-3.5 px-4 rounded-xl text-base font-extrabold text-center border-2 transition';
+            if (cIdx === idx) {
+              child.className = `${baseClass} border-indigo-600 bg-indigo-50 text-indigo-950 shadow-xs`;
+            } else {
+              child.className = `${baseClass} border-slate-200 bg-slate-50 text-slate-800`;
+            }
+          });
+        };
+        optionsGrid.appendChild(btn);
+      });
+
+      document.getElementById('gym-feedback-card').classList.add('hidden');
+      document.getElementById('btn-gym-check').classList.remove('hidden');
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function checkGymAnswer() {
+      if (trainingState.selectedOptionIndex === null) {
+        showToast('Scegli una delle opzioni prima di verificare!');
+        return;
+      }
+
+      trainingState.answered = true;
+      document.getElementById('btn-gym-check').classList.add('hidden');
+
+      const q = trainingState.currentQuestion;
+      const chosen = q.options[trainingState.selectedOptionIndex];
+      const correctOption = q.options.find(o => o.isCorrect);
+
+      const optionsGrid = document.getElementById('gym-options-grid');
+      const hasLongLabels = q.options.some(o => o.label.length > 12);
+      Array.from(optionsGrid.children).forEach((child, idx) => {
+        const opt = q.options[idx];
+        const baseClass = hasLongLabels
+          ? 'py-3 px-4 rounded-xl text-sm font-bold text-left border-2 transition'
+          : 'py-3.5 px-4 rounded-xl text-base font-extrabold text-center border-2 transition';
+        if (opt.isCorrect) {
+          child.className = `${baseClass} border-emerald-500 bg-emerald-50 text-emerald-950`;
+        } else if (idx === trainingState.selectedOptionIndex) {
+          child.className = `${baseClass} border-amber-500 bg-amber-50 text-amber-950`;
+        } else {
+          child.className = `${baseClass} border-slate-200 bg-slate-50 text-slate-400`;
+        }
+      });
+
+      const card = document.getElementById('gym-feedback-card');
+      const iconBox = document.getElementById('gym-feedback-icon');
+      const title = document.getElementById('gym-feedback-title');
+      const desc = document.getElementById('gym-feedback-desc');
+      const consBox = document.getElementById('gym-consequence-box');
+
+      card.classList.remove('hidden');
+
+      if (chosen.isCorrect) {
+        trainingState.score += 10;
+        trainingState.streak += 1;
+        document.getElementById('gym-score').textContent = trainingState.score;
+        playGentleChime('confirm');
+
+        card.className = 'rounded-2xl p-5 border-2 space-y-3 shadow-md bg-emerald-50 border-emerald-300 text-emerald-950 step-fade-in';
+        iconBox.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-emerald-500 text-white';
+        iconBox.innerHTML = '<i data-lucide="check" class="w-6 h-6"></i>';
+        title.textContent = 'Risposta esatta! (+10 punti)';
+        desc.textContent = q.explanationOk;
+        consBox.className = 'bg-white/90 rounded-xl p-3 text-xs font-bold border border-emerald-200 text-emerald-900';
+        consBox.textContent = `Riepilogo calcolo: ${q.formula}`;
+      } else {
+        trainingState.streak = 0;
+        playGentleChime('encourage');
+
+        card.className = 'rounded-2xl p-5 border-2 space-y-3 shadow-md bg-amber-50 border-amber-300 text-amber-950 step-fade-in';
+        iconBox.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-500 text-white';
+        iconBox.innerHTML = '<i data-lucide="lightbulb" class="w-6 h-6"></i>';
+        title.textContent = 'Ci sei quasi! Guardiamo insieme';
+        desc.innerHTML = `${q.explanationKo} (La risposta giusta era: <strong>${correctOption.label}</strong>)`;
+        consBox.className = 'bg-white/90 rounded-xl p-3 text-xs font-bold border border-amber-200 text-amber-900';
+        consBox.textContent = `Riepilogo calcolo: ${q.formula}`;
+      }
+
+      lucide.createIcons();
+    }
+
+    function nextGymScenario() {
+      playGentleChime('pop');
+      loadGymScenario();
+    }
+
+    // =========================================================================
+    // 7. NAVIGAZIONE TAB E INIZIALIZZAZIONE
+    // =========================================================================
+    function switchTab(tab) {
+      const viewReale = document.getElementById('view-reale');
+      const viewPalestra = document.getElementById('view-palestra');
+      const tabReale = document.getElementById('tab-reale');
+      const tabPalestra = document.getElementById('tab-palestra');
+
+      playGentleChime('pop');
+
+      if (tab === 'reale') {
+        viewReale.classList.remove('hidden');
+        viewPalestra.classList.add('hidden');
+        tabReale.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition bg-indigo-500 text-white shadow-xs';
+        tabPalestra.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition text-slate-300 hover:text-white hover:bg-slate-700/60';
+        recalculateRealMode();
+      } else {
+        viewReale.classList.add('hidden');
+        viewPalestra.classList.remove('hidden');
+        tabPalestra.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition bg-indigo-500 text-white shadow-xs';
+        tabReale.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition text-slate-300 hover:text-white hover:bg-slate-700/60';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSoundToggleUI();
+      lucide.createIcons();
+      initRealMode();
+      loadGymScenario();
+
+      setInterval(() => {
+        recalculateRealMode();
+      }, 15000);
+    });
+  </script>
+</body>
+</html>
