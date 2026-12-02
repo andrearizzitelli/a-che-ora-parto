@@ -55,7 +55,7 @@
     .timeline-segment {
       transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    /* Transizione morbida tra step */
+    /* Transizione morbida tra fasi */
     .step-fade-in {
       animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -92,7 +92,7 @@
           </div>
           <div>
             <h1 class="text-lg font-extrabold leading-tight tracking-tight">A che ora parto?</h1>
-            <p class="text-xs text-slate-300">Calcola quando partire, senza ansia</p>
+            <p class="text-xs text-slate-300">Calcola quando partire, passo dopo passo</p>
           </div>
         </div>
 
@@ -135,253 +135,437 @@
   <!-- CONTENUTO PRINCIPALE -->
   <main class="flex-1 w-full max-w-lg sm:max-w-2xl mx-auto px-4 pt-5 flex flex-col justify-between gap-8">
 
-    <div class="space-y-6">
-    <!-- =================================================== -->
-    <!-- VISTA 1: UN APPUNTAMENTO OGGI (IN 2 PASSAGGI)       -->
-    <!-- =================================================== -->
-    <section id="view-reale" class="space-y-5">
+    <div class="space-y-5">
+    <!-- ================================================================= -->
+    <!-- VISTA 1: UN APPUNTAMENTO OGGI — FLUSSO SEQUENZIALE IN 5 FASI      -->
+    <!-- ================================================================= -->
+    <section id="view-reale" class="space-y-4">
 
-      <!-- Indicatore Visivo dei 2 Passaggi -->
-      <div class="bg-white rounded-2xl p-2 shadow-xs border border-slate-200 grid grid-cols-2 gap-2">
-        <button
-          id="step-pill-1"
-          type="button"
-          onclick="goToRealStep(1)"
-          class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-xs"
-        >
-          <span class="w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-extrabold">1</span>
-          <span>Imposta</span>
-        </button>
-        <button
-          id="step-pill-2"
-          type="button"
-          onclick="goToRealStep(2)"
-          class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100"
-        >
-          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-extrabold">2</span>
-          <span>Il tuo piano</span>
-        </button>
+      <!-- Barra Progresso Fasi (Pulita, leggera, 1 scelta principale per volta) -->
+      <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <span id="wizard-phase-label" class="text-indigo-700">Fase 1 di 5 • Orario e luogo</span>
+          <span id="live-clock-badge" class="font-mono font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-lg">
+            Ora: --:--
+          </span>
+        </div>
+        <!-- Indicatori visivi dei 5 step -->
+        <div class="grid grid-cols-5 gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+          <div id="prog-bar-1" class="h-2 rounded-full bg-indigo-600 transition-all"></div>
+          <div id="prog-bar-2" class="h-2 rounded-full bg-slate-200 transition-all"></div>
+          <div id="prog-bar-3" class="h-2 rounded-full bg-slate-200 transition-all"></div>
+          <div id="prog-bar-4" class="h-2 rounded-full bg-slate-200 transition-all"></div>
+          <div id="prog-bar-5" class="h-2 rounded-full bg-slate-200 transition-all"></div>
+        </div>
       </div>
 
-      <!-- ================================================= -->
-      <!-- STEP 1: SCHERMATA DI IMPOSTAZIONE                 -->
-      <!-- ================================================= -->
-      <div id="reale-step-1" class="space-y-5 step-fade-in">
-        <!-- Scorciatoie / Preferiti salvati -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+      <!-- =============================================================== -->
+      <!-- FASE 1: APPUNTAMENTO ABITUALE O NUOVO ORARIO / DESTINAZIONE     -->
+      <!-- =============================================================== -->
+      <div id="real-phase-1" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
+        <!-- Illustrazione SVG Pulita in Testata (Offline-ready, alto contrasto) -->
+        <div class="flex items-center justify-between gap-3 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5">
+          <div class="space-y-0.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Passo 1</span>
+            <h2 class="text-base font-extrabold text-slate-900">Dove e a che ora vai?</h2>
+            <p class="text-xs text-slate-600">Scegli un posto abituale oppure imposta un nuovo orario.</p>
+          </div>
+          <!-- Scena SVG: Segnaposto destinazione e quadrante orario -->
+          <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
+            <rect x="4" y="6" width="76" height="56" rx="14" fill="#eef2ff" />
+            <circle cx="56" cy="36" r="16" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5" />
+            <line x1="56" y1="36" x2="56" y2="27" stroke="#312e81" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="56" y1="36" x2="63" y2="36" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M26 18 C19.5 18 14.5 23 14.5 29.5 C14.5 38 26 50 26 50 C26 50 37.5 38 37.5 29.5 C37.5 23 32.5 18 26 18 Z" fill="#6366f1" />
+            <circle cx="26" cy="29" r="4.5" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <!-- Sezione 1A: Appuntamenti abituali con un tocco + eliminazione discreta -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
-              I miei posti abituali
-            </h2>
-            <button onclick="openSavePresetModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg flex items-center gap-1 active:scale-95 transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Salva attuale
-            </button>
+              Appuntamenti abituali
+            </span>
+            <span class="text-[11px] text-slate-400">Tocca per caricare</span>
           </div>
 
-          <div id="presets-container" class="flex gap-2 overflow-x-auto pb-1 custom-scroll">
-            <!-- Popolato da JS -->
+          <div id="presets-container" class="grid grid-cols-1 gap-2">
+            <!-- Popolato dinamicamente da JS -->
           </div>
         </div>
 
-        <!-- Pannello Configurazione Appuntamento Reale -->
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900">1. Imposta l'appuntamento</h2>
-            <span id="live-clock-badge" class="text-xs font-mono font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">
-              Ora: --:--
-            </span>
+        <div class="relative flex py-1 items-center">
+          <div class="grow border-t border-slate-200"></div>
+          <span class="shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">oppure imposta ora</span>
+          <div class="grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Sezione 1B: Nuovo Orario e Nome Destinazione (facoltativo) -->
+        <div class="space-y-4">
+          <div>
+            <label for="real-destination-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Nome destinazione o appuntamento <span class="text-slate-400 font-normal">(facoltativo)</span>
+            </label>
+            <input
+              type="text"
+              id="real-destination-name"
+              placeholder="Es. Lavoro, Visita medica, Palestra..."
+              class="w-full text-sm font-semibold bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-2.5 px-3.5 outline-none transition"
+            />
           </div>
 
-          <!-- Ora di Arrivo Desiderata -->
           <div>
-            <label for="real-target-time" class="block text-sm font-semibold text-slate-700 mb-1.5">
-              A che ora devi essere lì?
+            <label for="real-target-time" class="block text-sm font-bold text-slate-800 mb-1.5">
+              A che ora devi arrivare?
             </label>
             <input
               type="time"
               id="real-target-time"
-              class="w-full text-2xl font-bold text-center bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 px-4 outline-none transition"
+              class="w-full text-3xl font-extrabold text-center bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl py-3.5 px-4 outline-none transition text-slate-900"
             />
           </div>
+        </div>
 
-          <!-- Blocco 1: Tempo di Preparazione (Doppia Modalità: Diretta + Calcola Attività) -->
-          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex justify-between items-center gap-2">
-              <span class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
-                <i data-lucide="shirt" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                Preparazione
-              </span>
-              <span id="real-prep-val" class="text-sm font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">15 min</span>
-            </div>
+        <!-- Navigazione Fase 1 -> Fase 2 -->
+        <div class="pt-2">
+          <button
+            type="button"
+            onclick="goToRealPhase(2)"
+            class="w-full py-4 px-5 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2 shadow-sm transition active:scale-98 bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            <span>Continua: Preparazione</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
 
-            <!-- Selettore Doppia Modalità Preparazione -->
-            <div class="grid grid-cols-2 gap-1.5 bg-amber-100/80 p-1 rounded-xl">
-              <button id="btn-prep-mode-direct" onclick="setPrepMode('direct')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-xs">
-                Minuti diretti
-              </button>
-              <button id="btn-prep-mode-activities" onclick="openPrepBuilderModal()" class="py-1.5 px-2 rounded-lg text-xs font-bold transition text-amber-900 hover:bg-white/60 flex items-center justify-center gap-1">
-                <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
-                <span>Somma attività</span>
-              </button>
-            </div>
+      <!-- =============================================================== -->
+      <!-- FASE 2: TEMPO DI PREPARAZIONE (DIRETTA O CON ATTIVITÀ)          -->
+      <!-- =============================================================== -->
+      <div id="real-phase-2" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
+        <!-- Illustrazione SVG Pulita in Testata -->
+        <div class="flex items-center justify-between gap-3 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5">
+          <div class="space-y-0.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Passo 2</span>
+            <h2 class="text-base font-extrabold text-slate-900">Tempo di preparazione</h2>
+            <p class="text-xs text-slate-600">Quanti minuti ti servono prima di uscire?</p>
+          </div>
+          <!-- Scena SVG: Checklist e timer preparazione -->
+          <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
+            <rect x="4" y="6" width="76" height="56" rx="14" fill="#fef3c7" />
+            <rect x="18" y="14" width="34" height="40" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="2.2" />
+            <path d="M24 25 L27 28 L33 22" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="37" y1="25" x2="46" y2="25" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M24 35 L27 38 L33 32" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="37" y1="35" x2="46" y2="35" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="24" y1="45" x2="44" y2="45" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="60" cy="42" r="12" fill="#f59e0b" />
+            <path d="M60 35 L60 42 L65 44" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
 
-            <!-- Vista 1A: Impostazione Diretta (fino a 120 minuti) -->
-            <div id="prep-direct-panel" class="space-y-2.5">
-              <div class="grid grid-cols-5 gap-1.5">
-                <button onclick="setRealPrep(10)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="10">10m</button>
-                <button onclick="setRealPrep(15)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="15">15m</button>
-                <button onclick="setRealPrep(30)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="30">30m</button>
-                <button onclick="setRealPrep(45)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="45">45m</button>
-                <button onclick="setRealPrep(60)" class="prep-btn py-2 rounded-lg text-xs font-bold border transition" data-val="60">60m</button>
-              </div>
-              <div>
-                <input
-                  type="range"
-                  id="real-prep-slider"
-                  min="5"
-                  max="120"
-                  step="5"
-                  value="15"
-                  oninput="setRealPrep(parseInt(this.value, 10))"
-                  class="w-full accent-amber-600 h-2 bg-amber-200 rounded-lg cursor-pointer"
-                />
-                <div class="flex justify-between text-[11px] font-medium text-amber-800/70 mt-1">
-                  <span>5 min</span>
-                  <span>45 min</span>
-                  <span>90 min</span>
-                  <span>120 min</span>
-                </div>
-              </div>
-            </div>
+        <!-- Badge Totale Attuale -->
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+          <span class="text-sm font-bold text-amber-950 flex items-center gap-2">
+            <i data-lucide="shirt" class="w-4 h-4 text-amber-600"></i>
+            Durata preparazione scelta:
+          </span>
+          <span id="real-prep-val" class="text-lg font-extrabold text-amber-900 bg-amber-200/80 px-3 py-0.5 rounded-lg">15 min</span>
+        </div>
 
-            <!-- Vista 1B: Riepilogo se usata la lista attività -->
-            <div id="prep-activities-summary" class="hidden bg-white/90 border border-amber-200 rounded-xl p-2.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span id="prep-routine-name-badge" class="text-xs font-bold text-amber-900">Sequenza attività (in ordine):</span>
-                <button onclick="openPrepBuilderModal()" class="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
-                  <i data-lucide="edit-3" class="w-3 h-3"></i> Modifica / Ordina
-                </button>
-              </div>
-              <div id="prep-selected-chips" class="flex flex-wrap items-center gap-1.5">
-                <!-- Chip attività selezionate in ordine -->
-              </div>
+        <!-- Selettore Doppia Modalità: Minuti diretti oppure Lista attività -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btn-prep-mode-direct" type="button" onclick="setPrepMode('direct')" class="py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs">
+            Imposta minuti diretti
+          </button>
+          <button id="btn-prep-mode-activities" type="button" onclick="openPrepBuilderModal()" class="py-2 px-3 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5">
+            <i data-lucide="list-checks" class="w-4 h-4 text-amber-600"></i>
+            <span>Componi attività</span>
+          </button>
+        </div>
+
+        <!-- Vista 2A: Impostazione Diretta -->
+        <div id="prep-direct-panel" class="space-y-3">
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="setRealPrep(10)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="10">10m</button>
+            <button type="button" onclick="setRealPrep(15)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="15">15m</button>
+            <button type="button" onclick="setRealPrep(30)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="30">30m</button>
+            <button type="button" onclick="setRealPrep(45)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="45">45m</button>
+            <button type="button" onclick="setRealPrep(60)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="60">60m</button>
+          </div>
+          <div class="pt-1">
+            <input
+              type="range"
+              id="real-prep-slider"
+              min="5"
+              max="120"
+              step="5"
+              value="15"
+              oninput="setRealPrep(parseInt(this.value, 10))"
+              class="w-full accent-amber-600 h-2.5 bg-amber-200 rounded-lg cursor-pointer"
+            />
+            <div class="flex justify-between text-[11px] font-medium text-slate-500 mt-1.5">
+              <span>5 min</span>
+              <span>45 min</span>
+              <span>90 min</span>
+              <span>120 min</span>
             </div>
           </div>
+        </div>
 
-          <!-- Blocco 2: Tempo di Viaggio -->
-          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-sm font-bold text-rose-900 flex items-center gap-1.5">
-                <i data-lucide="footprints" class="w-4 h-4 text-rose-600"></i>
-                Tempo di tragitto / viaggio
-              </span>
-              <span id="real-travel-val" class="text-sm font-extrabold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg">20 min</span>
-            </div>
+        <!-- Vista 2B: Riepilogo se usata la lista attività -->
+        <div id="prep-activities-summary" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-950">Attività selezionate (in ordine):</span>
+            <button type="button" onclick="openPrepBuilderModal()" class="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Modifica lista
+            </button>
+          </div>
+          <div id="prep-selected-chips" class="flex flex-wrap items-center gap-1.5">
+            <!-- Chip attività selezionate in ordine -->
+          </div>
+        </div>
+
+        <!-- Navigazione Fase 2: Indietro / Avanti -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="goToRealPhase(1)"
+            class="py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-98"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Indietro</span>
+          </button>
+          <button
+            type="button"
+            onclick="goToRealPhase(3)"
+            class="py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-98"
+          >
+            <span>Continua: Tragitto</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- FASE 3: TEMPO DI TRAGITTO + SUPPORTO MAPPE CON STATO SALVATO    -->
+      <!-- =============================================================== -->
+      <div id="real-phase-3" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
+        <!-- Illustrazione SVG Pulita in Testata -->
+        <div class="flex items-center justify-between gap-3 bg-rose-50/80 border border-rose-200/80 rounded-2xl p-3.5">
+          <div class="space-y-0.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Passo 3</span>
+            <h2 class="text-base font-extrabold text-slate-900">Tempo di tragitto</h2>
+            <p class="text-xs text-slate-600">Quanto dura il viaggio da casa fino a destinazione?</p>
+          </div>
+          <!-- Scena SVG: Percorso sinuoso tra partenza e arrivo -->
+          <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
+            <rect x="4" y="6" width="76" height="56" rx="14" fill="#ffe4e6" />
+            <path d="M22 48 C22 30, 62 38, 62 20" fill="none" stroke="#f43f5e" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round" />
+            <circle cx="22" cy="48" r="6" fill="#0f172a" />
+            <circle cx="22" cy="48" r="2.5" fill="#ffffff" />
+            <path d="M62 11 C57.5 11 54 14.5 54 19 C54 24.5 62 32 62 32 C62 32 70 24.5 70 19 C70 14.5 66.5 11 62 11 Z" fill="#e11d48" />
+            <circle cx="62" cy="19" r="3" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <!-- Controllo Minuti di Tragitto -->
+        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-4 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="text-sm font-bold text-rose-950 flex items-center gap-1.5">
+              <i data-lucide="footprints" class="w-4 h-4 text-rose-600"></i>
+              Durata del tragitto:
+            </span>
+            <span id="real-travel-val" class="text-lg font-extrabold text-rose-800 bg-rose-200/80 px-3 py-0.5 rounded-lg">20 min</span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="setRealTravel(10)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="10">10m</button>
+            <button type="button" onclick="setRealTravel(15)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="15">15m</button>
+            <button type="button" onclick="setRealTravel(20)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="20">20m</button>
+            <button type="button" onclick="setRealTravel(30)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="30">30m</button>
+            <button type="button" onclick="setRealTravel(45)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="45">45m</button>
+          </div>
+
+          <div>
             <input
               type="range"
               id="real-travel-slider"
               min="5"
-              max="90"
+              max="120"
               step="5"
               value="20"
-              oninput="updateRealTravel(this.value)"
-              class="w-full accent-rose-600 h-2 bg-rose-200 rounded-lg cursor-pointer"
+              oninput="setRealTravel(parseInt(this.value, 10))"
+              class="w-full accent-rose-600 h-2.5 bg-rose-200 rounded-lg cursor-pointer"
             />
-            <div class="flex justify-between text-[11px] font-medium text-rose-700/70 mt-1">
+            <div class="flex justify-between text-[11px] font-medium text-rose-800/70 mt-1">
               <span>5 min</span>
               <span>30 min</span>
               <span>60 min</span>
-              <span>90 min</span>
+              <span>120 min</span>
             </div>
           </div>
+        </div>
 
-          <!-- Blocco 3: Tempo extra per gli imprevisti -->
-          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5">
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
-                <i data-lucide="shield-check" class="w-4 h-4 text-sky-600"></i>
-                Tempo extra per gli imprevisti
-              </span>
-              <span id="real-buffer-val" class="text-sm font-extrabold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-lg">10 min</span>
-            </div>
-            <p class="text-xs text-sky-800/80 mb-2">
-              Già incluso nel calcolo! Serve per ascensore, semafori o chiavi: non aggiungere altro anticipo.
+        <!-- Pulsante Apri Mappe (Google Maps / Apple Mappe su iOS) con salvataggio stato -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Non sai quanto tempo ci vuole? Apri le Mappe per controllare il percorso tra partenza e destinazione, poi torna qui e imposta i minuti.
             </p>
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="setRealBuffer(5)" class="buffer-btn py-2 rounded-lg text-xs font-bold border transition" data-val="5">5 min</button>
-              <button onclick="setRealBuffer(10)" class="buffer-btn py-2 rounded-lg text-xs font-bold border transition" data-val="10">10 min</button>
-              <button onclick="setRealBuffer(15)" class="buffer-btn py-2 rounded-lg text-xs font-bold border transition" data-val="15">15 min</button>
-            </div>
           </div>
+          <button
+            type="button"
+            onclick="openExternalMaps()"
+            class="w-full py-3 px-4 rounded-xl font-bold text-xs bg-white hover:bg-indigo-50 text-indigo-700 border-2 border-indigo-200 flex items-center justify-center gap-2 transition active:scale-98"
+          >
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span id="btn-maps-label">Calcola percorso su Mappe</span>
+          </button>
+        </div>
 
-          <!-- Pulsante Conferma e Passa allo Step 2 -->
-          <div class="pt-1">
-            <button
-              type="button"
-              onclick="confirmAndShowPlan()"
-              class="w-full py-4 px-5 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2.5 shadow-md transition active:scale-98 bg-indigo-600 hover:bg-indigo-700 text-white"
-            >
-              <span>Conferma e guarda il piano</span>
-              <i data-lucide="arrow-right" class="w-5 h-5"></i>
-            </button>
-          </div>
+        <!-- Navigazione Fase 3: Indietro / Avanti -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="goToRealPhase(2)"
+            class="py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-98"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Indietro</span>
+          </button>
+          <button
+            type="button"
+            onclick="goToRealPhase(4)"
+            class="py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-98"
+          >
+            <span>Continua: Riepilogo</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
 
-      <!-- ================================================= -->
-      <!-- STEP 2: SCHERMATA DEL PIANO VISIVO                -->
-      <!-- ================================================= -->
-      <div id="reale-step-2" class="hidden space-y-4 step-fade-in">
-        <!-- Pulsante rapido in alto per tornare alle impostazioni -->
-        <div class="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onclick="editRealSettings()"
-            class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs transition active:scale-95"
-          >
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>Modifica impostazioni</span>
-          </button>
-
-          <span id="live-clock-badge-step2" class="text-xs font-mono font-semibold bg-white border border-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl">
-            Ora: --:--
-          </span>
+      <!-- =============================================================== -->
+      <!-- FASE 4: RIEPILOGO COMPLETO E SALVATAGGIO APPUNTAMENTO ABITUALE  -->
+      <!-- =============================================================== -->
+      <div id="real-phase-4" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
+        <!-- Illustrazione SVG Pulita in Testata -->
+        <div class="flex items-center justify-between gap-3 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5">
+          <div class="space-y-0.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Passo 4</span>
+            <h2 class="text-base font-extrabold text-slate-900">Controlla il riepilogo</h2>
+            <p class="text-xs text-slate-600">Verifica i dati prima di vedere l'orario di partenza.</p>
+          </div>
+          <!-- Scena SVG: Scheda riepilogo verificata -->
+          <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
+            <rect x="4" y="6" width="76" height="56" rx="14" fill="#d1fae5" />
+            <rect x="20" y="13" width="44" height="42" rx="9" fill="#ffffff" stroke="#059669" stroke-width="2.2" />
+            <line x1="28" y1="24" x2="54" y2="24" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="28" y1="33" x2="50" y2="33" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="56" cy="46" r="10" fill="#10b981" />
+            <path d="M51.5 46 L54.5 49 L60.5 43" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
 
-        <!-- RISULTATO VISIVO: IL TUO PIANO DI MARCIA -->
-        <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-indigo-100 space-y-4">
+        <!-- Scheda Riepilogo Pulita -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+            <span class="text-xs font-bold text-slate-500 uppercase">Destinazione / Appuntamento</span>
+            <span id="summary-dest-label" class="text-sm font-extrabold text-slate-900">Appuntamento</span>
+          </div>
+
+          <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+            <span class="text-xs font-bold text-slate-500 uppercase flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-600"></i> Orario di arrivo
+            </span>
+            <span id="summary-target-time" class="text-base font-extrabold text-indigo-700">--:--</span>
+          </div>
+
+          <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+            <span class="text-xs font-bold text-slate-500 uppercase flex items-center gap-1.5">
+              <i data-lucide="shirt" class="w-3.5 h-3.5 text-amber-600"></i> Tempo preparazione
+            </span>
+            <span id="summary-prep-mins" class="text-sm font-extrabold text-amber-800">15 min</span>
+          </div>
+
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-slate-900">2. Il tuo piano visivo</h2>
-            <span id="real-status-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            <span class="text-xs font-bold text-slate-500 uppercase flex items-center gap-1.5">
+              <i data-lucide="footprints" class="w-3.5 h-3.5 text-rose-600"></i> Tempo di tragitto
+            </span>
+            <span id="summary-travel-mins" class="text-sm font-extrabold text-rose-700">20 min</span>
+          </div>
+        </div>
+
+        <!-- Salvataggio o Aggiornamento come Appuntamento Abituale (solo qui in Fase 4) -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="bookmark-plus" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+            <span id="save-habitual-title" class="text-xs font-extrabold text-indigo-950">
+              Vuoi salvarlo tra gli appuntamenti abituali?
+            </span>
+          </div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="habitual-save-name"
+              placeholder="Nome (es. Lavoro, Palestra)"
+              class="flex-1 bg-white border border-indigo-200 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
+            />
+            <button
+              type="button"
+              id="btn-save-habitual-phase4"
+              onclick="saveOrUpdateHabitualFromSummary()"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shrink-0 transition active:scale-95"
+            >
+              Salva abituale
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigazione Fase 4: Indietro / Calcola Partenza -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="goToRealPhase(3)"
+            class="py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-98"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Indietro</span>
+          </button>
+          <button
+            type="button"
+            onclick="goToRealPhase(5)"
+            class="py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-98"
+          >
+            <span>Vedi orario e orologio</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- FASE 5: RISULTATO E OROLOGIO ANALOGICO (SENZA TEMPO EXTRA)      -->
+      <!-- =============================================================== -->
+      <div id="real-phase-5" class="hidden space-y-4 step-fade-in">
+
+        <!-- Card Principale Risultato + Orologio Analogico -->
+        <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-indigo-100 space-y-5">
+          <!-- Testata con Illustrazione SVG Pulita e Stato -->
+          <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Passo 5 • Il tuo orario</span>
+              <h2 id="final-dest-heading" class="text-base font-extrabold text-slate-900">Quando prepararti e partire</h2>
+            </div>
+            <span id="real-status-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
               In tempo
             </span>
           </div>
 
-          <!-- Barra Semaforo Orizzontale -->
-          <div class="space-y-1.5">
-            <div class="h-8 w-full rounded-xl overflow-hidden flex shadow-inner bg-slate-100 border border-slate-200">
-              <div id="bar-free" class="timeline-segment bg-emerald-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 40%;">
-                Libero
-              </div>
-              <div id="bar-prep" class="timeline-segment bg-amber-400 flex items-center justify-center text-[11px] font-bold text-amber-950" style="width: 20%;">
-                Prep.
-              </div>
-              <div id="bar-travel" class="timeline-segment bg-rose-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 25%;">
-                Viaggio
-              </div>
-              <div id="bar-buffer" class="timeline-segment bg-sky-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 15%;">
-                Extra
-              </div>
-            </div>
-            <div class="flex justify-between text-[11px] font-semibold text-slate-500 px-1">
-              <span>Adesso</span>
-              <span id="bar-end-label">Arrivo --:--</span>
-            </div>
-          </div>
-
           <!-- Card Orari Chiave (Grandi e Chiari) -->
-          <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="grid grid-cols-2 gap-3">
             <!-- Ora in cui iniziare a prepararsi -->
             <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-center">
               <div class="text-xs font-bold uppercase tracking-wide text-amber-800 mb-1">
@@ -390,7 +574,7 @@
               <div id="out-prep-time" class="text-3xl font-extrabold text-amber-950 tracking-tight">
                 --:--
               </div>
-              <div id="out-prep-countdown" class="text-xs font-medium text-amber-700 mt-1">
+              <div id="out-prep-countdown" class="text-xs font-semibold text-amber-700 mt-1">
                 tra -- min
               </div>
             </div>
@@ -403,13 +587,101 @@
               <div id="out-leave-time" class="text-3xl font-extrabold text-rose-950 tracking-tight">
                 --:--
               </div>
-              <div id="out-leave-countdown" class="text-xs font-medium text-rose-700 mt-1">
+              <div id="out-leave-countdown" class="text-xs font-semibold text-rose-700 mt-1">
                 tra -- min
               </div>
             </div>
           </div>
 
-          <!-- Riepilogo sequenza attività nello Step 2 (se attiva la modalità attività) -->
+          <!-- Barra Semaforo Orizzontale (Solo Tempo Libero, Preparazione e Tragitto) -->
+          <div class="space-y-1.5">
+            <div class="h-7 w-full rounded-xl overflow-hidden flex shadow-inner bg-slate-100 border border-slate-200">
+              <div id="bar-free" class="timeline-segment bg-emerald-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 45%;">
+                Libero
+              </div>
+              <div id="bar-prep" class="timeline-segment bg-amber-400 flex items-center justify-center text-[11px] font-bold text-amber-950" style="width: 25%;">
+                Prep.
+              </div>
+              <div id="bar-travel" class="timeline-segment bg-rose-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 30%;">
+                Tragitto
+              </div>
+            </div>
+            <div class="flex justify-between text-[11px] font-semibold text-slate-500 px-1">
+              <span>Adesso</span>
+              <span id="bar-end-label">Arrivo --:--</span>
+            </div>
+          </div>
+
+          <!-- SEZIONE OROLOGIO ANALOGICO INTEGRATO CON TIC-TAC DISATTIVABILE -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Orologio analogico</h3>
+                <p class="text-[11px] text-slate-500">Visualizza lo scorrere delle fasi</p>
+              </div>
+
+              <!-- Pulsante ben accessibile per silenziare/attivare il tic-tac (sensibilità sensoriale) -->
+              <button
+                type="button"
+                id="btn-toggle-ticktock"
+                onclick="toggleTickTockSound()"
+                aria-pressed="true"
+                class="px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-white border-slate-300 text-slate-800 hover:bg-slate-100 active:scale-95 shrink-0"
+              >
+                <i id="ticktock-icon" data-lucide="volume-2" class="w-4 h-4 text-indigo-600"></i>
+                <span id="ticktock-label">Tic-tac attivo</span>
+              </button>
+            </div>
+
+            <!-- Interruttore Giro Esterno Minuti -->
+            <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="circle-dot" class="w-4 h-4 text-indigo-600"></i>
+                Giro esterno dei minuti (05–60)
+              </span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggle-minute-ring" checked onchange="drawClockFrame(simState.currentSimMins)" class="sr-only peer" />
+                <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+              </label>
+            </div>
+
+            <!-- Quadrante SVG dell'Orologio -->
+            <div class="flex flex-col items-center justify-center pt-1">
+              <svg id="analog-clock-svg" viewBox="0 0 300 300" class="w-60 h-60 drop-shadow-xs">
+                <!-- Disegnato dinamicamente via JS -->
+              </svg>
+
+              <div class="mt-2 text-center">
+                <div id="sim-digital-clock" class="text-2xl font-mono font-extrabold text-slate-900 tracking-wider bg-white border border-slate-200 px-4 py-1 rounded-xl inline-block">
+                  --:--
+                </div>
+                <div id="sim-phase-badge" class="mt-1.5 text-xs font-extrabold uppercase tracking-wide px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                  Tempo libero
+                </div>
+              </div>
+            </div>
+
+            <!-- Legenda Colori Fasi (3 fasi) -->
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold bg-white p-2 rounded-xl border border-slate-200 text-center">
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Libero</div>
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Preparaz.</div>
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tragitto</div>
+            </div>
+
+            <!-- Controlli Riproduzione Orologio -->
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-sim-playpause" type="button" onclick="toggleSimPlayPause()" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="pause" class="w-4 h-4"></i>
+                <span>Pausa</span>
+              </button>
+              <button type="button" onclick="restartClockSimulation(true)" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Rivedi dall'inizio</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Riepilogo sequenza attività (se attiva la modalità attività) -->
           <div id="step2-activities-sequence" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-1.5">
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
               <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-amber-700"></i>
@@ -420,13 +692,7 @@
             </div>
           </div>
 
-          <!-- Pulsante Animazione Orologio su Richiesta -->
-          <button onclick="openClockSimulator()" class="w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border-2 border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-indigo-900 transition active:scale-98">
-            <i data-lucide="play-circle" class="w-5 h-5 text-indigo-600"></i>
-            <span>Guarda come passa il tempo sull'orologio</span>
-          </button>
-
-          <!-- Messaggio di rassicurazione anti-ansia -->
+          <!-- Messaggio di rassicurazione -->
           <div id="reassurance-box" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-start gap-3">
             <i data-lucide="info" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
             <p id="reassurance-text" class="text-xs text-slate-700 leading-relaxed">
@@ -435,20 +701,30 @@
           </div>
 
           <!-- Pulsante Promemoria / Timer Attivo -->
-          <button id="btn-toggle-alarm" onclick="toggleActiveMonitor()" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-98 bg-indigo-600 hover:bg-indigo-700 text-white">
+          <button id="btn-toggle-alarm" type="button" onclick="toggleActiveMonitor()" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-98 bg-indigo-600 hover:bg-indigo-700 text-white">
             <i data-lucide="bell-ring" class="w-5 h-5"></i>
             <span id="btn-alarm-label">Attiva avviso sonoro per preparazione e uscita</span>
           </button>
 
-          <!-- Pulsante secondario in fondo per tornare alle impostazioni -->
-          <button
-            type="button"
-            onclick="editRealSettings()"
-            class="w-full py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 transition active:scale-98"
-          >
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-            <span>Modifica impostazioni</span>
-          </button>
+          <!-- Navigazione Fase 5: Indietro al Riepilogo / Ricomincia -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              onclick="goToRealPhase(4)"
+              class="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200 transition active:scale-98"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Indietro al riepilogo</span>
+            </button>
+            <button
+              type="button"
+              onclick="goToRealPhase(1)"
+              class="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition active:scale-98"
+            >
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Nuovo appuntamento</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -539,7 +815,7 @@
     </div>
 
     <!-- =================================================== -->
-    <!-- FOOTER SU 3 RIGHE IN STILE PASTA MASTER             -->
+    <!-- FOOTER SU 3 RIGHE                                   -->
     <!-- =================================================== -->
     <footer class="pt-4 pb-2 text-center text-slate-500 border-t border-slate-200/80 space-y-1.5">
       <div class="text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -551,7 +827,7 @@
       <div class="flex items-center justify-center gap-2 pt-1">
         <span class="text-xs font-medium text-slate-500">per</span>
         <a
-          href="https://www.facebook.com/ifun.associazione"
+          href="https://www.facebook.com/associazioneifun"
           target="_blank"
           rel="noopener noreferrer"
           title="Visita la pagina Facebook di iFUN"
@@ -580,7 +856,7 @@
       <!-- Header Modale -->
       <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-amber-950">Calcola la tua preparazione</h3>
+          <h3 class="text-base font-extrabold text-amber-950">Componi la preparazione</h3>
           <p class="text-xs text-amber-800">Spunta, modifica, elimina o sposta su/giù per mettere in ordine</p>
         </div>
         <button onclick="closePrepBuilderModal()" class="text-amber-900/60 hover:text-amber-950 p-1">
@@ -666,117 +942,7 @@
   </div>
 
   <!-- =================================================== -->
-  <!-- MODALE 2: SIMULATORE ANIMATO DELL'OROLOGIO          -->
-  <!-- =================================================== -->
-  <div id="modal-clock-sim" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
-      <!-- Header -->
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">Il tempo sull'orologio</h3>
-          <p class="text-xs text-slate-500">Guarda come scorrono le fasi fino all'arrivo</p>
-        </div>
-        <button onclick="closeClockSimulator()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Interruttore Giro Esterno Minuti -->
-      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-          <i data-lucide="circle-dot" class="w-4 h-4 text-indigo-600"></i>
-          Mostra giro esterno dei minuti (05–60)
-        </span>
-        <label class="relative inline-flex items-center cursor-pointer">
-          <input type="checkbox" id="toggle-minute-ring" checked onchange="drawClockFrame(simState.currentSimMins)" class="sr-only peer" />
-          <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
-        </label>
-      </div>
-
-      <!-- Quadrante SVG dell'Orologio -->
-      <div class="flex flex-col items-center justify-center">
-        <svg id="analog-clock-svg" viewBox="0 0 300 300" class="w-64 h-64 drop-shadow-sm">
-          <!-- Disegnato dinamicamente via JS per massima precisione -->
-        </svg>
-
-        <!-- Orologio Digitale Sincronizzato sotto il quadrante -->
-        <div class="mt-2 text-center">
-          <div id="sim-digital-clock" class="text-3xl font-mono font-extrabold text-slate-900 tracking-wider bg-slate-100 border border-slate-200 px-5 py-1.5 rounded-2xl inline-block">
-            --:--
-          </div>
-          <div id="sim-phase-badge" class="mt-2 text-xs font-extrabold uppercase tracking-wide px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
-            Tempo libero
-          </div>
-        </div>
-      </div>
-
-      <!-- Legenda Colori Fasi -->
-      <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Tempo libero</div>
-        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> Preparazione</div>
-        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Viaggio</div>
-        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500"></span> Tempo extra imprevisti</div>
-      </div>
-
-      <!-- Controlli Riproduzione: Pausa / Riprendi e Rivedi -->
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="btn-sim-playpause" onclick="toggleSimPlayPause()" class="py-3 px-4 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="pause" class="w-4 h-4"></i>
-          <span>Pausa</span>
-        </button>
-        <button onclick="restartClockSimulation()" class="py-3 px-4 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          <span>Rivedi dall'inizio</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =================================================== -->
-  <!-- MODALE 3: SALVA / MODIFICA POSTO ABITUALE            -->
-  <!-- =================================================== -->
-  <div id="modal-preset" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="modal-preset-title" class="text-base font-bold text-slate-900">Salva posto abituale</h3>
-        <button onclick="closeSavePresetModal()" class="text-slate-400 hover:text-slate-600 p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <p id="modal-preset-desc" class="text-xs text-slate-600">
-        Salva questi tempi per richiamarli con un solo tocco la prossima volta senza doverli ricalcolare.
-      </p>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Nome del posto (es. Lavoro, Palestra)</label>
-        <input type="text" id="preset-name-input" placeholder="Es. Tirocinio" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none" />
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Ora arrivo</label>
-          <input type="time" id="preset-target-input" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Preparazione (min)</label>
-          <input type="number" id="preset-prep-input" min="0" max="120" step="5" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Viaggio (min)</label>
-          <input type="number" id="preset-travel-input" min="1" max="180" step="5" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Tempo extra (min)</label>
-          <input type="number" id="preset-buffer-input" min="0" max="60" step="5" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2 text-sm font-bold outline-none" />
-        </div>
-      </div>
-      <div class="flex gap-2 pt-1">
-        <button onclick="closeSavePresetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Annulla</button>
-        <button id="btn-save-preset-confirm" onclick="saveNewPreset()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Salva</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =================================================== -->
-  <!-- MODALE 4: MODIFICA SINGOLA ATTIVITÀ                 -->
+  <!-- MODALE 2: MODIFICA SINGOLA ATTIVITÀ                 -->
   <!-- =================================================== -->
   <div id="modal-edit-activity" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
@@ -827,9 +993,7 @@
     (function setupPWA() {
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {
-            // Registrazione silenziosa se aperto da file:// locale
-          });
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
       }
 
@@ -851,7 +1015,7 @@
     })();
 
     // =========================================================================
-    // 2. UTILITÀ TEMPORALI E MOTORE SONORO LEGGERO (WEB AUDIO API)
+    // 2. UTILITÀ TEMPORALI E MOTORE SONORO (INCLUSO TIC-TAC DISCRETO)
     // =========================================================================
     function minutesToHHMM(totalMinutes) {
       let m = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
@@ -868,14 +1032,18 @@
 
     const soundManager = {
       enabled: true,
+      tickTockEnabled: true,
+      tickIntervalId: null,
+      tickPhase: 0,
       ctx: null
     };
 
     try {
       const savedSoundPref = localStorage.getItem('ok_tempo_sounds_enabled');
-      if (savedSoundPref !== null) {
-        soundManager.enabled = savedSoundPref === 'true';
-      }
+      if (savedSoundPref !== null) soundManager.enabled = savedSoundPref === 'true';
+
+      const savedTickPref = localStorage.getItem('ok_tempo_ticktock_enabled');
+      if (savedTickPref !== null) soundManager.tickTockEnabled = savedTickPref === 'true';
     } catch (e) {}
 
     function getAudioCtx() {
@@ -896,9 +1064,8 @@
       osc.type = waveType;
       osc.frequency.setValueAtTime(freq, now);
 
-      // Inviluppo morbido anti-click
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peakGain, now + 0.025);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
@@ -908,8 +1075,104 @@
     }
 
     /**
-     * Suoni brevi, dolci e a volume contenuto
+     * Suono tic-tac morbido e ovattato per l'orologio finale (sensibilità sensoriale)
      */
+    function playSoftTick(isTock = false) {
+      if (!soundManager.enabled || !soundManager.tickTockEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        // Frequenza dolce e calda: leggermente più alta per "tic", più bassa per "tac"
+        osc.frequency.setValueAtTime(isTock ? 520 : 660, now);
+        osc.frequency.exponentialRampToValueAtTime(isTock ? 260 : 330, now + 0.035);
+
+        // Volume molto basso e inviluppo privo di asprezze
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.022, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    function startClockTickTock() {
+      stopClockTickTock();
+      if (!soundManager.enabled || !soundManager.tickTockEnabled) return;
+      if (realState.currentPhase !== 5) return;
+
+      soundManager.tickPhase = 0;
+      playSoftTick(false);
+      soundManager.tickIntervalId = setInterval(() => {
+        if (realState.currentPhase !== 5 || !soundManager.enabled || !soundManager.tickTockEnabled) {
+          stopClockTickTock();
+          return;
+        }
+        soundManager.tickPhase = (soundManager.tickPhase + 1) % 2;
+        playSoftTick(soundManager.tickPhase === 1);
+      }, 950);
+    }
+
+    function stopClockTickTock() {
+      if (soundManager.tickIntervalId) {
+        clearInterval(soundManager.tickIntervalId);
+        soundManager.tickIntervalId = null;
+      }
+    }
+
+    function updateTickTockUI() {
+      const btn = document.getElementById('btn-toggle-ticktock');
+      const icon = document.getElementById('ticktock-icon');
+      const label = document.getElementById('ticktock-label');
+      if (!btn || !icon || !label) return;
+
+      const isActive = soundManager.enabled && soundManager.tickTockEnabled;
+      btn.setAttribute('aria-pressed', String(isActive));
+
+      if (isActive) {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-50 border-indigo-300 text-indigo-900 hover:bg-indigo-100 active:scale-95 shrink-0';
+        icon.setAttribute('data-lucide', 'volume-2');
+        icon.className = 'w-4 h-4 text-indigo-600';
+        label.textContent = 'Tic-tac attivo';
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-white border-slate-300 text-slate-500 hover:bg-slate-100 active:scale-95 shrink-0';
+        icon.setAttribute('data-lucide', 'volume-x');
+        icon.className = 'w-4 h-4 text-slate-400';
+        label.textContent = 'Tic-tac muto';
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleTickTockSound() {
+      soundManager.tickTockEnabled = !soundManager.tickTockEnabled;
+      if (soundManager.tickTockEnabled && !soundManager.enabled) {
+        soundManager.enabled = true;
+        updateSoundToggleUI();
+      }
+      try {
+        localStorage.setItem('ok_tempo_ticktock_enabled', String(soundManager.tickTockEnabled));
+      } catch (e) {}
+
+      updateTickTockUI();
+      if (soundManager.tickTockEnabled) {
+        startClockTickTock();
+        showToast('Tic-tac dell\'orologio attivato');
+      } else {
+        stopClockTickTock();
+        showToast('Tic-tac silenziato');
+      }
+    }
+
     function playGentleChime(type = 'pop') {
       if (!soundManager.enabled) return;
       try {
@@ -932,16 +1195,6 @@
             scheduleSoftNote(ctx, 440.00, 0.00, 0.22, 0.045, 'sine');
             scheduleSoftNote(ctx, 554.37, 0.09, 0.24, 0.045, 'sine');
             scheduleSoftNote(ctx, 659.25, 0.18, 0.30, 0.045, 'sine');
-            break;
-
-          case 'clock_start':
-            scheduleSoftNote(ctx, 587.33, 0.00, 0.16, 0.045, 'sine');
-            scheduleSoftNote(ctx, 880.00, 0.08, 0.22, 0.045, 'sine');
-            break;
-
-          case 'clock_end':
-            scheduleSoftNote(ctx, 659.25, 0.00, 0.18, 0.04, 'sine');
-            scheduleSoftNote(ctx, 523.25, 0.08, 0.24, 0.04, 'sine');
             break;
 
           case 'alert':
@@ -977,6 +1230,7 @@
         icon.className = 'w-4 h-4 text-slate-400';
         label.textContent = 'Suoni muti';
       }
+      updateTickTockUI();
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
@@ -990,8 +1244,12 @@
       updateSoundToggleUI();
       if (soundManager.enabled) {
         playGentleChime('success');
+        if (realState.currentPhase === 5 && soundManager.tickTockEnabled) {
+          startClockTickTock();
+        }
         showToast('Suoni leggeri attivati');
       } else {
+        stopClockTickTock();
         showToast('Suoni leggeri disattivati');
       }
     }
@@ -1002,26 +1260,29 @@
       box.classList.remove('-translate-y-32', 'opacity-0');
       setTimeout(() => {
         box.classList.add('-translate-y-32', 'opacity-0');
-      }, 3500);
+      }, 3400);
     }
 
     // =========================================================================
-    // 3. STATO E LOGICA MODALITÀ "UN APPUNTAMENTO OGGI" (2 STEP) + ROUTINE
+    // 3. STATO E LOGICA FLUSSO SEQUENZIALE IN 5 FASI + SALVATAGGIO STATO
     // =========================================================================
+    const WIZARD_STATE_KEY = 'ok_tempo_wizard_session_v2';
+
     const realState = {
-      currentStep: 1, // 1 = Schermata impostazione, 2 = Schermata piano visivo
+      currentPhase: 1, // 1..5
+      destinationName: '',
+      loadedPresetIndex: null, // indice del preset richiamato (se presente)
       targetTime: '16:00',
       prepMode: 'direct', // 'direct' | 'activities'
       prepMinutes: 15,
       travelMinutes: 20,
-      bufferMinutes: 10,
       monitorActive: false,
       notifiedPrep: false,
       notifiedLeave: false,
       presets: [
-        { name: 'Lavoro / Turno', target: '09:00', prep: 20, travel: 25, buffer: 10 },
-        { name: 'Palestra / Sport', target: '17:30', prep: 15, travel: 15, buffer: 10 },
-        { name: 'Fermata Bus', target: '08:15', prep: 15, travel: 10, buffer: 5 }
+        { name: 'Lavoro / Turno', target: '09:00', prep: 20, travel: 25 },
+        { name: 'Palestra / Sport', target: '17:30', prep: 15, travel: 15 },
+        { name: 'Fermata Bus', target: '08:15', prep: 15, travel: 10 }
       ],
       activities: [
         { id: 'act-bagno', name: 'Andare in bagno', icon: 'toilet', mins: 5, checked: true },
@@ -1036,10 +1297,20 @@
       ]
     };
 
-    // Carica dati salvati in localStorage
+    // Carica preferiti, attività, routine e stato corrente salvato (es. al rientro da Mappe)
     try {
       const savedPresets = localStorage.getItem('ok_tempo_presets');
-      if (savedPresets) realState.presets = JSON.parse(savedPresets);
+      if (savedPresets) {
+        const parsed = JSON.parse(savedPresets);
+        if (Array.isArray(parsed)) {
+          realState.presets = parsed.map(p => ({
+            name: p.name || 'Appuntamento',
+            target: p.target || '09:00',
+            prep: typeof p.prep === 'number' ? p.prep : 15,
+            travel: typeof p.travel === 'number' ? p.travel : 20
+          }));
+        }
+      }
 
       const savedActs = localStorage.getItem('ok_tempo_activities');
       if (savedActs) realState.activities = JSON.parse(savedActs);
@@ -1048,6 +1319,43 @@
       if (savedRoutines) realState.routines = JSON.parse(savedRoutines);
     } catch (e) {}
 
+    function saveWizardSessionState() {
+      try {
+        const payload = {
+          currentPhase: realState.currentPhase,
+          destinationName: realState.destinationName,
+          loadedPresetIndex: realState.loadedPresetIndex,
+          targetTime: realState.targetTime,
+          prepMode: realState.prepMode,
+          prepMinutes: realState.prepMinutes,
+          travelMinutes: realState.travelMinutes,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(WIZARD_STATE_KEY, JSON.stringify(payload));
+        sessionStorage.setItem(WIZARD_STATE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function restoreWizardSessionState() {
+      try {
+        const raw = sessionStorage.getItem(WIZARD_STATE_KEY) || localStorage.getItem(WIZARD_STATE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        // Ripristina se salvato nelle ultime 6 ore
+        if (data && data.savedAt && (Date.now() - data.savedAt) < 6 * 3600 * 1000) {
+          realState.currentPhase = Math.min(5, Math.max(1, data.currentPhase || 1));
+          realState.destinationName = data.destinationName || '';
+          realState.loadedPresetIndex = typeof data.loadedPresetIndex === 'number' ? data.loadedPresetIndex : null;
+          realState.targetTime = data.targetTime || realState.targetTime;
+          realState.prepMode = data.prepMode || 'direct';
+          realState.prepMinutes = typeof data.prepMinutes === 'number' ? data.prepMinutes : 15;
+          realState.travelMinutes = typeof data.travelMinutes === 'number' ? data.travelMinutes : 20;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     function persistPrepData() {
       try {
         localStorage.setItem('ok_tempo_activities', JSON.stringify(realState.activities));
@@ -1055,45 +1363,61 @@
       } catch (e) {}
     }
 
-    function goToRealStep(step, playSound = true) {
-      realState.currentStep = step === 2 ? 2 : 1;
-      const step1El = document.getElementById('reale-step-1');
-      const step2El = document.getElementById('reale-step-2');
-      const pill1 = document.getElementById('step-pill-1');
-      const pill2 = document.getElementById('step-pill-2');
+    const PHASE_LABELS = {
+      1: 'Fase 1 di 5 • Orario e luogo',
+      2: 'Fase 2 di 5 • Tempo di preparazione',
+      3: 'Fase 3 di 5 • Tempo di tragitto',
+      4: 'Fase 4 di 5 • Riepilogo e salvataggio',
+      5: 'Fase 5 di 5 • Partenza e orologio'
+    };
 
-      recalculateRealMode();
+    function goToRealPhase(phaseNum, playSound = true) {
+      const targetPhase = Math.min(5, Math.max(1, phaseNum));
+      realState.currentPhase = targetPhase;
 
-      if (realState.currentStep === 1) {
-        step1El.classList.remove('hidden');
-        step2El.classList.add('hidden');
-        pill1.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-xs';
-        pill1.querySelector('span').className = 'w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-extrabold';
-        pill2.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
-        pill2.querySelector('span').className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-extrabold';
-        if (playSound) playGentleChime('pop');
-      } else {
-        step1El.classList.add('hidden');
-        step2El.classList.remove('hidden');
-        pill2.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-xs';
-        pill2.querySelector('span').className = 'w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-extrabold';
-        pill1.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
-        pill1.querySelector('span').className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-extrabold';
-        if (playSound) playGentleChime('confirm');
+      // Nasconde tutte e 5 le fasi e mostra solo quella corrente
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`real-phase-${i}`);
+        const bar = document.getElementById(`prog-bar-${i}`);
+        if (el) {
+          if (i === targetPhase) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+        if (bar) {
+          bar.className = i <= targetPhase
+            ? 'h-2 rounded-full bg-indigo-600 transition-all'
+            : 'h-2 rounded-full bg-slate-200 transition-all';
+        }
       }
 
+      const labelEl = document.getElementById('wizard-phase-label');
+      if (labelEl) labelEl.textContent = PHASE_LABELS[targetPhase];
+
+      // Aggiornamenti specifici per fase
+      if (targetPhase === 4) {
+        populatePhase4Summary();
+      }
+
+      if (targetPhase === 5) {
+        recalculateRealMode();
+        openIntegratedClock();
+        startClockTickTock();
+        if (playSound) playGentleChime('confirm');
+      } else {
+        stopIntegratedClock();
+        stopClockTickTock();
+        if (playSound) playGentleChime('pop');
+      }
+
+      saveWizardSessionState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
-    }
-
-    function confirmAndShowPlan() {
-      goToRealStep(2, true);
-    }
-
-    function editRealSettings() {
-      goToRealStep(1, true);
     }
 
     function initRealMode() {
@@ -1102,36 +1426,65 @@
       const roundedMins = Math.ceil(futureMins / 15) * 15;
       realState.targetTime = minutesToHHMM(roundedMins);
 
+      // Ripristina l'eventuale sessione in corso (es. rientro dall'app Mappe)
+      const restored = restoreWizardSessionState();
+
       const timeInput = document.getElementById('real-target-time');
+      const destInput = document.getElementById('real-destination-name');
+
       timeInput.value = realState.targetTime;
+      destInput.value = realState.destinationName;
+
       timeInput.addEventListener('change', (e) => {
         realState.targetTime = e.target.value;
         realState.notifiedPrep = false;
         realState.notifiedLeave = false;
+        saveWizardSessionState();
         recalculateRealMode();
         playGentleChime('pop');
       });
 
+      destInput.addEventListener('input', (e) => {
+        realState.destinationName = e.target.value;
+        saveWizardSessionState();
+      });
+
+      // Aggiorna etichetta pulsante mappe su iOS/Apple
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const mapsLabel = document.getElementById('btn-maps-label');
+      if (mapsLabel && isIOS) {
+        mapsLabel.textContent = 'Calcola percorso su Mappe (Apple / Google)';
+      }
+
       renderPresets();
+      setPrepMode(realState.prepMode);
       updateButtonStyles();
       recalculateRealMode();
-      goToRealStep(1, false);
+
+      if (restored && realState.currentPhase > 1) {
+        goToRealPhase(realState.currentPhase, false);
+      } else {
+        goToRealPhase(1, false);
+      }
     }
 
-    function applyPresetToCurrentView(p) {
+    // --- Gestione Appuntamenti Abituali in Fase 1 ---
+    function applyPresetToCurrentView(p, idx) {
+      realState.destinationName = p.name;
+      realState.loadedPresetIndex = idx;
       realState.targetTime = p.target;
       realState.prepMode = 'direct';
       realState.prepMinutes = p.prep;
       realState.travelMinutes = p.travel;
-      realState.bufferMinutes = p.buffer;
       realState.notifiedPrep = false;
       realState.notifiedLeave = false;
 
+      document.getElementById('real-destination-name').value = p.name;
       document.getElementById('real-target-time').value = p.target;
-      document.getElementById('real-travel-slider').value = p.travel;
       setPrepMode('direct');
       updateButtonStyles();
       recalculateRealMode();
+      saveWizardSessionState();
       playGentleChime('success');
       showToast(`Caricato: ${p.name}`);
     }
@@ -1141,47 +1494,47 @@
       container.innerHTML = '';
 
       if (!realState.presets.length) {
-        container.innerHTML = '<div class="text-xs text-slate-500 py-1.5">Nessun posto salvato. Tocca <strong>Salva attuale</strong> per aggiungerne uno.</div>';
+        container.innerHTML = '<div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">Nessun appuntamento abituale salvato. Potrai salvarlo nel riepilogo finale.</div>';
         return;
       }
 
       realState.presets.forEach((p, idx) => {
+        const isSelected = realState.loadedPresetIndex === idx;
         const card = document.createElement('div');
-        card.className = 'shrink-0 bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl px-3 py-2 flex items-center gap-2 transition';
+        card.className = `flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 border transition ${
+          isSelected
+            ? 'bg-indigo-50 border-indigo-400 shadow-2xs'
+            : 'bg-slate-50 hover:bg-indigo-50/60 border-slate-200'
+        }`;
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'active:scale-95 text-left transition';
-        btn.innerHTML = `
-          <div class="text-xs font-bold text-slate-800">${p.name}</div>
-          <div class="text-[11px] text-slate-500">Ore ${p.target} • ${p.prep + p.travel + p.buffer}m tot</div>
+        // Un tocco carica i dati e passa subito alla verifica preparazione (o rimane selezionato)
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'flex-1 text-left active:scale-99 transition';
+        mainBtn.innerHTML = `
+          <div class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span>${p.name}</span>
+            ${isSelected ? '<span class="text-[10px] font-bold bg-indigo-600 text-white px-1.5 py-0.5 rounded-md">Selezionato</span>' : ''}
+          </div>
+          <div class="text-xs text-slate-500 mt-0.5">
+            Arrivo <strong>${p.target}</strong> • Prep. ${p.prep}m • Tragitto ${p.travel}m
+          </div>
         `;
-        btn.onclick = () => applyPresetToCurrentView(p);
+        mainBtn.onclick = () => applyPresetToCurrentView(p, idx);
 
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.title = `Modifica ${p.name}`;
-        editBtn.setAttribute('aria-label', `Modifica ${p.name}`);
-        editBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-100 transition';
-        editBtn.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
-        editBtn.onclick = (e) => {
-          e.stopPropagation();
-          openEditPresetModal(idx);
-        };
-
+        // Azione discreta e non invasiva di eliminazione
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.title = `Elimina ${p.name}`;
-        delBtn.setAttribute('aria-label', `Elimina ${p.name}`);
-        delBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-100 transition';
-        delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+        delBtn.title = `Rimuovi ${p.name}`;
+        delBtn.setAttribute('aria-label', `Rimuovi ${p.name}`);
+        delBtn.className = 'p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0';
+        delBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
         delBtn.onclick = (e) => {
           e.stopPropagation();
           deletePreset(idx);
         };
 
-        card.appendChild(btn);
-        card.appendChild(editBtn);
+        card.appendChild(mainBtn);
         card.appendChild(delBtn);
         container.appendChild(card);
       });
@@ -1191,6 +1544,29 @@
       }
     }
 
+    function persistPresets() {
+      try {
+        localStorage.setItem('ok_tempo_presets', JSON.stringify(realState.presets));
+      } catch (e) {}
+    }
+
+    function deletePreset(idx) {
+      const target = realState.presets[idx];
+      if (!target) return;
+      realState.presets.splice(idx, 1);
+      if (realState.loadedPresetIndex === idx) {
+        realState.loadedPresetIndex = null;
+      } else if (typeof realState.loadedPresetIndex === 'number' && realState.loadedPresetIndex > idx) {
+        realState.loadedPresetIndex -= 1;
+      }
+      persistPresets();
+      saveWizardSessionState();
+      renderPresets();
+      playGentleChime('pop');
+      showToast(`"${target.name}" rimosso dagli abituali`);
+    }
+
+    // --- Fase 2: Preparazione ---
     function setPrepMode(mode) {
       realState.prepMode = mode;
       const btnDirect = document.getElementById('btn-prep-mode-direct');
@@ -1199,17 +1575,18 @@
       const panelSummary = document.getElementById('prep-activities-summary');
 
       if (mode === 'direct') {
-        btnDirect.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-xs';
-        btnAct.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-amber-900 hover:bg-white/60 flex items-center justify-center gap-1';
+        btnDirect.className = 'py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs';
+        btnAct.className = 'py-2 px-3 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5';
         panelDirect.classList.remove('hidden');
         panelSummary.classList.add('hidden');
       } else {
-        btnAct.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-xs flex items-center justify-center gap-1';
-        btnDirect.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-amber-900 hover:bg-white/60';
+        btnAct.className = 'py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5';
+        btnDirect.className = 'py-2 px-3 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70';
         panelDirect.classList.add('hidden');
         panelSummary.classList.remove('hidden');
         renderSelectedActivityChips();
       }
+      saveWizardSessionState();
       renderStep2ActivitiesSequence();
     }
 
@@ -1223,7 +1600,7 @@
       }
       selected.forEach((act, idx) => {
         const chip = document.createElement('span');
-        chip.className = 'inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-100 text-amber-950 px-2 py-0.5 rounded-md border border-amber-200';
+        chip.className = 'inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-100 text-amber-950 px-2 py-1 rounded-md border border-amber-200';
         chip.innerHTML = `<span class="font-extrabold text-amber-700">${idx + 1}.</span> ${act.name} (${act.mins}m)`;
         chipsBox.appendChild(chip);
 
@@ -1266,54 +1643,157 @@
 
     function setRealPrep(mins) {
       realState.prepMinutes = Math.min(120, Math.max(5, mins));
-      const slider = document.getElementById('real-prep-slider');
-      if (slider) slider.value = realState.prepMinutes;
       updateButtonStyles();
       recalculateRealMode();
+      saveWizardSessionState();
       playGentleChime('pop');
     }
 
-    function updateRealTravel(val) {
-      realState.travelMinutes = parseInt(val, 10);
-      document.getElementById('real-travel-val').textContent = `${realState.travelMinutes} min`;
-      recalculateRealMode();
-    }
-
-    function setRealBuffer(mins) {
-      realState.bufferMinutes = mins;
+    // --- Fase 3: Tragitto + Apertura Mappe con salvataggio stato ---
+    function setRealTravel(mins) {
+      realState.travelMinutes = Math.min(120, Math.max(5, mins));
       updateButtonStyles();
       recalculateRealMode();
+      saveWizardSessionState();
       playGentleChime('pop');
+    }
+
+    function openExternalMaps() {
+      // Salva lo stato prima di aprire l'app esterna così al rientro si riprende da Fase 3
+      saveWizardSessionState();
+      playGentleChime('pop');
+
+      const dest = (realState.destinationName || '').trim();
+      const encodedDest = encodeURIComponent(dest);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      let url = 'https://www.google.com/maps/dir/?api=1';
+      if (dest) {
+        url += `&destination=${encodedDest}`;
+      }
+
+      if (isIOS) {
+        // Su iOS apre Apple Mappe con schermata indicazioni (da luogo a luogo)
+        const appleUrl = dest
+          ? `https://maps.apple.com/?daddr=${encodedDest}&dirflg=d`
+          : 'https://maps.apple.com/?dirflg=d';
+        window.open(appleUrl, '_blank', 'noopener');
+      } else {
+        window.open(url, '_blank', 'noopener');
+      }
+    }
+
+    // --- Fase 4: Riepilogo e Salvataggio Appuntamento Abituale ---
+    function populatePhase4Summary() {
+      const destTitle = (realState.destinationName || '').trim() || `Appuntamento ore ${realState.targetTime}`;
+      document.getElementById('summary-dest-label').textContent = destTitle;
+      document.getElementById('summary-target-time').textContent = realState.targetTime;
+      document.getElementById('summary-prep-mins').textContent = `${realState.prepMinutes} min`;
+      document.getElementById('summary-travel-mins').textContent = `${realState.travelMinutes} min`;
+
+      const nameInput = document.getElementById('habitual-save-name');
+      const titleEl = document.getElementById('save-habitual-title');
+      const btnEl = document.getElementById('btn-save-habitual-phase4');
+
+      if (
+        typeof realState.loadedPresetIndex === 'number' &&
+        realState.presets[realState.loadedPresetIndex]
+      ) {
+        const existing = realState.presets[realState.loadedPresetIndex];
+        nameInput.value = (realState.destinationName || '').trim() || existing.name;
+        titleEl.textContent = `Aggiorna l'appuntamento abituale "${existing.name}":`;
+        btnEl.textContent = 'Aggiorna abituale';
+      } else {
+        nameInput.value = (realState.destinationName || '').trim();
+        titleEl.textContent = 'Salva nei tuoi appuntamenti abituali:';
+        btnEl.textContent = 'Salva abituale';
+      }
+    }
+
+    function saveOrUpdateHabitualFromSummary() {
+      const rawName = document.getElementById('habitual-save-name').value.trim();
+      const finalName = rawName || (realState.destinationName || '').trim();
+
+      if (!finalName) {
+        showToast('Scrivi un nome (es. Lavoro o Palestra) per salvarlo');
+        return;
+      }
+
+      realState.destinationName = finalName;
+      document.getElementById('real-destination-name').value = finalName;
+      document.getElementById('summary-dest-label').textContent = finalName;
+
+      const presetObj = {
+        name: finalName,
+        target: realState.targetTime,
+        prep: realState.prepMinutes,
+        travel: realState.travelMinutes
+      };
+
+      if (
+        typeof realState.loadedPresetIndex === 'number' &&
+        realState.presets[realState.loadedPresetIndex]
+      ) {
+        realState.presets[realState.loadedPresetIndex] = presetObj;
+        persistPresets();
+        renderPresets();
+        saveWizardSessionState();
+        playGentleChime('success');
+        showToast(`"${finalName}" aggiornato!`);
+        return;
+      }
+
+      // Controlla se esiste già un abituale con lo stesso nome per aggiornarlo
+      const existingIdx = realState.presets.findIndex(
+        p => p.name.toLowerCase() === finalName.toLowerCase()
+      );
+      if (existingIdx !== -1) {
+        realState.presets[existingIdx] = presetObj;
+        realState.loadedPresetIndex = existingIdx;
+      } else {
+        realState.presets.unshift(presetObj);
+        if (realState.presets.length > 8) realState.presets.pop();
+        realState.loadedPresetIndex = 0;
+      }
+
+      persistPresets();
+      renderPresets();
+      populatePhase4Summary();
+      saveWizardSessionState();
+      playGentleChime('success');
+      showToast(`"${finalName}" salvato tra gli abituali!`);
     }
 
     function updateButtonStyles() {
       document.getElementById('real-prep-val').textContent = `${realState.prepMinutes} min`;
       document.getElementById('real-travel-val').textContent = `${realState.travelMinutes} min`;
-      document.getElementById('real-buffer-val').textContent = `${realState.bufferMinutes} min`;
 
       const prepSlider = document.getElementById('real-prep-slider');
       if (prepSlider) prepSlider.value = realState.prepMinutes;
 
+      const travelSlider = document.getElementById('real-travel-slider');
+      if (travelSlider) travelSlider.value = realState.travelMinutes;
+
       document.querySelectorAll('.prep-btn').forEach(btn => {
         const val = parseInt(btn.dataset.val, 10);
         if (val === realState.prepMinutes) {
-          btn.className = 'prep-btn py-2 rounded-lg text-xs font-bold border transition bg-amber-500 text-white border-amber-600 shadow-xs';
+          btn.className = 'prep-btn py-2.5 rounded-xl text-xs font-bold border transition bg-amber-500 text-white border-amber-600 shadow-xs';
         } else {
-          btn.className = 'prep-btn py-2 rounded-lg text-xs font-bold border transition bg-white text-amber-900 border-amber-200 hover:bg-amber-100';
+          btn.className = 'prep-btn py-2.5 rounded-xl text-xs font-bold border transition bg-white text-amber-900 border-amber-200 hover:bg-amber-100';
         }
       });
 
-      document.querySelectorAll('.buffer-btn').forEach(btn => {
+      document.querySelectorAll('.travel-btn').forEach(btn => {
         const val = parseInt(btn.dataset.val, 10);
-        if (val === realState.bufferMinutes) {
-          btn.className = 'buffer-btn py-2 rounded-lg text-xs font-bold border transition bg-sky-600 text-white border-sky-700 shadow-xs';
+        if (val === realState.travelMinutes) {
+          btn.className = 'travel-btn py-2 rounded-lg text-xs font-bold border transition bg-rose-600 text-white border-rose-700 shadow-xs';
         } else {
-          btn.className = 'buffer-btn py-2 rounded-lg text-xs font-bold border transition bg-white text-sky-900 border-sky-200 hover:bg-sky-100';
+          btn.className = 'travel-btn py-2 rounded-lg text-xs font-bold border transition bg-white text-rose-900 border-rose-200 hover:bg-rose-100';
         }
       });
     }
 
-    // --- Logica Modale Calcolo Attività / Routine (Ordina Su/Giù, Modifica, Elimina) ---
+    // --- Logica Modale Componi Attività / Routine ---
     let editingActivityIndex = null;
 
     function openPrepBuilderModal() {
@@ -1396,7 +1876,6 @@
       const removedName = act.name;
 
       realState.activities.splice(idx, 1);
-      // Rimuove anche l'ID dalle eventuali routine salvate per evitare riferimenti orfani
       realState.routines.forEach(rt => {
         if (Array.isArray(rt.activityIds)) {
           rt.activityIds = rt.activityIds.filter(id => id !== removedId);
@@ -1424,7 +1903,6 @@
         btnLoad.className = 'px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition';
         btnLoad.textContent = rt.name;
         btnLoad.onclick = () => {
-          // Riordina anche le attività secondo l'ordine salvato nella routine
           const orderMap = new Map();
           rt.activityIds.forEach((id, orderIdx) => orderMap.set(id, orderIdx));
 
@@ -1443,7 +1921,7 @@
           persistPrepData();
           renderPrepBuilderUI();
           playGentleChime('success');
-          showToast(`Routine "${rt.name}" caricata in ordine`);
+          showToast(`Routine "${rt.name}" caricata`);
         };
         wrap.appendChild(btnLoad);
 
@@ -1489,56 +1967,33 @@
 
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <!-- Checkbox + Numero Ordine + Icona + Nome -->
             <div class="flex items-center gap-2 flex-1 min-w-0">
               <input type="checkbox" ${act.checked ? 'checked' : ''} class="w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
               ${
                 act.checked
-                  ? `<span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0" title="Ordine di esecuzione">${checkedCounter}</span>`
+                  ? `<span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${checkedCounter}</span>`
                   : `<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold flex items-center justify-center shrink-0">-</span>`
               }
               <i data-lucide="${act.icon || pickActivityIcon(act.name)}" class="w-4 h-4 text-amber-700 shrink-0"></i>
               <span class="text-sm font-semibold text-slate-800 truncate">${act.name}</span>
             </div>
 
-            <!-- Controlli Sposta Su / Giù + Modifica + Elimina -->
             <div class="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                class="btn-move-up w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 flex items-center justify-center transition ${isFirst ? 'opacity-35 pointer-events-none' : 'active:scale-90'}"
-                title="Sposta prima (su)"
-                aria-label="Sposta prima ${act.name}"
-              >
+              <button type="button" class="btn-move-up w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-slate-700 flex items-center justify-center transition ${isFirst ? 'opacity-35 pointer-events-none' : 'active:scale-90'}" title="Sposta prima">
                 <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
               </button>
-              <button
-                type="button"
-                class="btn-move-down w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 flex items-center justify-center transition ${isLast ? 'opacity-35 pointer-events-none' : 'active:scale-90'}"
-                title="Sposta dopo (giù)"
-                aria-label="Sposta dopo ${act.name}"
-              >
+              <button type="button" class="btn-move-down w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-slate-700 flex items-center justify-center transition ${isLast ? 'opacity-35 pointer-events-none' : 'active:scale-90'}" title="Sposta dopo">
                 <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
               </button>
-              <button
-                type="button"
-                class="btn-edit-act w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-amber-100 hover:border-amber-300 text-slate-600 hover:text-amber-800 flex items-center justify-center transition active:scale-90"
-                title="Modifica nome o minuti"
-                aria-label="Modifica ${act.name}"
-              >
+              <button type="button" class="btn-edit-act w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-amber-100 text-slate-600 flex items-center justify-center transition active:scale-90" title="Modifica">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
-              <button
-                type="button"
-                class="btn-del-act w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-rose-100 hover:border-rose-300 text-slate-600 hover:text-rose-700 flex items-center justify-center transition active:scale-90"
-                title="Elimina attività"
-                aria-label="Elimina ${act.name}"
-              >
+              <button type="button" class="btn-del-act w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-rose-100 text-slate-600 flex items-center justify-center transition active:scale-90" title="Elimina">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
 
-          <!-- Riga inferiore: regolazione rapida minuti -->
           <div class="flex items-center justify-between pl-6 pt-1 border-t border-slate-200/60">
             <span class="text-[11px] font-medium text-slate-500">Durata attività:</span>
             <div class="flex items-center gap-1.5">
@@ -1570,22 +2025,18 @@
           e.stopPropagation();
           moveActivity(idx, -1);
         });
-
         row.querySelector('.btn-move-down').addEventListener('click', (e) => {
           e.stopPropagation();
           moveActivity(idx, 1);
         });
-
         row.querySelector('.btn-edit-act').addEventListener('click', (e) => {
           e.stopPropagation();
           openEditActivityModal(idx);
         });
-
         row.querySelector('.btn-del-act').addEventListener('click', (e) => {
           e.stopPropagation();
           deleteActivity(idx);
         });
-
         row.querySelector('.btn-dec').addEventListener('click', (e) => {
           e.stopPropagation();
           act.mins = Math.max(1, act.mins - 5);
@@ -1593,7 +2044,6 @@
           renderPrepBuilderUI();
           playGentleChime('pop');
         });
-
         row.querySelector('.btn-inc').addEventListener('click', (e) => {
           e.stopPropagation();
           act.mins = Math.min(90, act.mins + 5);
@@ -1638,7 +2088,6 @@
 
     function pickActivityIcon(name) {
       const text = (name || '').toLowerCase();
-
       if (text.includes('bagno') || text.includes('wc') || text.includes('toilette')) return 'toilet';
       if (text.includes('denti') || text.includes('spazzolino')) return 'toothbrush';
       if (text.includes('vest') || text.includes('maglia') || text.includes('pantaloni') || text.includes('scarpe') || text.includes('giacca')) return 'shirt';
@@ -1649,14 +2098,12 @@
       if (text.includes('ordinare') || text.includes('riordinare') || text.includes('pulire') || text.includes('spazzare')) return 'broom';
       if (text.includes('mangiare') || text.includes('cucinare') || text.includes('panino') || text.includes('pranzare') || text.includes('cenare')) return 'hamburger';
       if (text.includes('piatti')) return 'droplets';
-
       return 'check-circle';
     }
 
     function saveCurrentRoutine() {
       const nameInput = document.getElementById('new-routine-name');
       const name = nameInput.value.trim();
-      // Salva gli ID nell'esatto ordine impostato dall'utente
       const checkedIds = realState.activities.filter(a => a.checked).map(a => a.id);
 
       if (!name) {
@@ -1673,7 +2120,7 @@
       persistPrepData();
       renderPrepBuilderUI();
       playGentleChime('success');
-      showToast(`Routine "${name}" salvata nell'ordine scelto!`);
+      showToast(`Routine "${name}" salvata!`);
     }
 
     function applyPrepBuilderTotal() {
@@ -1682,11 +2129,12 @@
       setPrepMode('activities');
       updateButtonStyles();
       recalculateRealMode();
+      saveWizardSessionState();
       closePrepBuilderModal();
       playGentleChime('success');
     }
 
-    // --- Calcolo Principale ---
+    // --- Calcolo Principale (SENZA tempo extra fisso per gli imprevisti) ---
     function getPlanTimestamps() {
       const now = new Date();
       const currentMins = now.getHours() * 60 + now.getMinutes();
@@ -1694,7 +2142,7 @@
       if (targetMins < currentMins - 240) {
         targetMins += 1440;
       }
-      const leaveMins = targetMins - realState.travelMinutes - realState.bufferMinutes;
+      const leaveMins = targetMins - realState.travelMinutes;
       const startPrepMins = leaveMins - realState.prepMinutes;
       return { currentMins, startPrepMins, leaveMins, targetMins };
     }
@@ -1703,9 +2151,13 @@
       const { currentMins, startPrepMins, leaveMins, targetMins } = getPlanTimestamps();
       const nowFormatted = `Ora: ${minutesToHHMM(currentMins)}`;
       const badge1 = document.getElementById('live-clock-badge');
-      const badge2 = document.getElementById('live-clock-badge-step2');
       if (badge1) badge1.textContent = nowFormatted;
-      if (badge2) badge2.textContent = nowFormatted;
+
+      const destHeading = document.getElementById('final-dest-heading');
+      if (destHeading) {
+        const cleanDest = (realState.destinationName || '').trim();
+        destHeading.textContent = cleanDest ? `${cleanDest} • Arrivo ${minutesToHHMM(targetMins)}` : 'Quando prepararti e partire';
+      }
 
       document.getElementById('out-prep-time').textContent = minutesToHHMM(startPrepMins);
       document.getElementById('out-leave-time').textContent = minutesToHHMM(leaveMins);
@@ -1723,35 +2175,34 @@
         prepCountdown.textContent = `tra ${diffToPrep} min`;
         leaveCountdown.textContent = `tra ${diffToLeave} min`;
         statusPill.textContent = 'Tempo Libero';
-        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        reassuranceText.innerHTML = `Puoi stare tranquillo fino alle <strong>${minutesToHHMM(startPrepMins)}</strong>. I ${realState.bufferMinutes} min extra per gli imprevisti sono già calcolati: non serve uscire prima!`;
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+        reassuranceText.innerHTML = `Hai ancora <strong>${diffToPrep} minuti</strong> liberi. Inizia a prepararti alle <strong>${minutesToHHMM(startPrepMins)}</strong> per uscire serenamente alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
       } else if (diffToLeave > 0) {
         prepCountdown.textContent = 'ADESSO!';
         leaveCountdown.textContent = `tra ${diffToLeave} min`;
         statusPill.textContent = 'Preparati ora';
-        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 animate-pulse';
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 animate-pulse shrink-0';
         reassuranceText.innerHTML = `È il momento di prepararti. Uscirai dalla porta alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
       } else if (targetMins - currentMins > 0) {
         prepCountdown.textContent = 'Fatto';
         leaveCountdown.textContent = 'ESCI ORA!';
         statusPill.textContent = 'In viaggio';
-        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 animate-pulse';
-        reassuranceText.innerHTML = `Dovresti già essere in strada! Hai ancora ${targetMins - currentMins} minuti per arrivare puntuale alle <strong>${minutesToHHMM(targetMins)}</strong>.`;
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 animate-pulse shrink-0';
+        reassuranceText.innerHTML = `È ora di partire! Hai ${targetMins - currentMins} minuti di tragitto per arrivare alle <strong>${minutesToHHMM(targetMins)}</strong>.`;
       } else {
         prepCountdown.textContent = '--';
         leaveCountdown.textContent = '--';
         statusPill.textContent = 'Orario passato';
-        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
-        reassuranceText.textContent = `Questo appuntamento era previsto per le ${minutesToHHMM(targetMins)}. Tocca "Modifica impostazioni" per impostare un nuovo orario.`;
+        statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700 shrink-0';
+        reassuranceText.textContent = `Questo appuntamento era previsto per le ${minutesToHHMM(targetMins)}. Tocca "Nuovo appuntamento" per impostare un nuovo orario.`;
       }
 
       const freeMins = Math.max(0, diffToPrep);
-      const totalSpan = Math.max(1, freeMins + realState.prepMinutes + realState.travelMinutes + realState.bufferMinutes);
+      const totalSpan = Math.max(1, freeMins + realState.prepMinutes + realState.travelMinutes);
 
       const wFree = Math.round((freeMins / totalSpan) * 100);
       const wPrep = Math.round((realState.prepMinutes / totalSpan) * 100);
-      const wTravel = Math.round((realState.travelMinutes / totalSpan) * 100);
-      const wBuffer = Math.max(5, 100 - wFree - wPrep - wTravel);
+      const wTravel = Math.max(5, 100 - wFree - wPrep);
 
       document.getElementById('bar-free').style.width = `${wFree}%`;
       document.getElementById('bar-free').textContent = wFree > 14 ? `${freeMins}m` : '';
@@ -1761,9 +2212,6 @@
 
       document.getElementById('bar-travel').style.width = `${wTravel}%`;
       document.getElementById('bar-travel').textContent = wTravel > 12 ? `${realState.travelMinutes}m` : '';
-
-      document.getElementById('bar-buffer').style.width = `${wBuffer}%`;
-      document.getElementById('bar-buffer').textContent = wBuffer > 10 ? `${realState.bufferMinutes}m` : '';
 
       renderStep2ActivitiesSequence();
 
@@ -1799,7 +2247,7 @@
     }
 
     // =========================================================================
-    // 4. SIMULATORE ANIMATO DELL'OROLOGIO SU RICHIESTA
+    // 4. OROLOGIO ANALOGICO INTEGRATO NELLA FASE 5
     // =========================================================================
     const simState = {
       rafId: null,
@@ -1807,35 +2255,29 @@
       startMins: 0,
       prepStartMins: 0,
       leaveMins: 0,
-      arrivalMins: 0,
       targetMins: 0,
       currentSimMins: 0,
       lastFrameTime: 0,
-      durationMs: 5200
+      durationMs: 14000
     };
 
-    function openClockSimulator() {
+    function openIntegratedClock() {
       const { currentMins, startPrepMins, leaveMins, targetMins } = getPlanTimestamps();
       const effectiveStart = currentMins >= targetMins ? Math.min(startPrepMins - 15, targetMins - 45) : currentMins;
       const totalSpan = Math.max(15, targetMins - effectiveStart);
-      simState.durationMs = Math.min(45000, Math.max(12000, totalSpan * 700));
+      simState.durationMs = Math.min(40000, Math.max(12000, totalSpan * 650));
       simState.startMins = effectiveStart;
       simState.prepStartMins = startPrepMins;
       simState.leaveMins = leaveMins;
-      simState.arrivalMins = targetMins - realState.bufferMinutes;
       simState.targetMins = targetMins;
       simState.currentSimMins = effectiveStart;
 
-      document.getElementById('modal-clock-sim').classList.remove('hidden');
-      playGentleChime('clock_start');
       restartClockSimulation(false);
     }
 
-    function closeClockSimulator() {
+    function stopIntegratedClock() {
       simState.isPlaying = false;
       if (simState.rafId) cancelAnimationFrame(simState.rafId);
-      document.getElementById('modal-clock-sim').classList.add('hidden');
-      playGentleChime('clock_end');
     }
 
     function restartClockSimulation(withSound = true) {
@@ -1843,8 +2285,9 @@
       simState.currentSimMins = simState.startMins;
       simState.isPlaying = true;
       simState.lastFrameTime = performance.now();
-      if (withSound) playGentleChime('clock_start');
+      if (withSound) playGentleChime('pop');
       updateSimPlayPauseBtn();
+      drawClockFrame(simState.currentSimMins);
       simState.rafId = requestAnimationFrame(stepClockSimulation);
     }
 
@@ -1864,12 +2307,15 @@
 
     function updateSimPlayPauseBtn() {
       const btn = document.getElementById('btn-sim-playpause');
+      if (!btn) return;
       if (simState.isPlaying) {
         btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i><span>Pausa</span>';
       } else {
         btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Riprendi</span>';
       }
-      lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
     function stepClockSimulation(now) {
@@ -1919,7 +2365,10 @@
 
     function drawClockFrame(simMins) {
       const svg = document.getElementById('analog-clock-svg');
-      const showMinuteRing = document.getElementById('toggle-minute-ring').checked;
+      const ringInput = document.getElementById('toggle-minute-ring');
+      if (!svg || !ringInput) return;
+
+      const showMinuteRing = ringInput.checked;
       const cx = 150;
       const cy = 150;
       const clockRadius = showMinuteRing ? 114 : 132;
@@ -1928,12 +2377,8 @@
       let phaseColor = '#10b981';
       let badgeClass = 'bg-emerald-100 text-emerald-800';
 
-      if (simMins >= simState.arrivalMins) {
-        phaseName = 'Tempo extra per gli imprevisti';
-        phaseColor = '#0ea5e9';
-        badgeClass = 'bg-sky-100 text-sky-800';
-      } else if (simMins >= simState.leaveMins) {
-        phaseName = 'In viaggio';
+      if (simMins >= simState.leaveMins) {
+        phaseName = 'In tragitto';
         phaseColor = '#f43f5e';
         badgeClass = 'bg-rose-100 text-rose-800';
       } else if (simMins >= simState.prepStartMins) {
@@ -1945,7 +2390,7 @@
       document.getElementById('sim-digital-clock').textContent = minutesToHHMM(simMins);
       const badge = document.getElementById('sim-phase-badge');
       badge.textContent = simMins >= simState.targetMins ? `Arrivo puntuale (${minutesToHHMM(simState.targetMins)})` : phaseName;
-      badge.className = `mt-2 text-xs font-extrabold uppercase tracking-wide px-3 py-1 rounded-full ${badgeClass}`;
+      badge.className = `mt-1.5 text-xs font-extrabold uppercase tracking-wide px-3 py-1 rounded-full ${badgeClass}`;
 
       let svgContent = '';
 
@@ -1965,8 +2410,7 @@
       const segments = [
         { from: simState.startMins, to: simState.prepStartMins, color: '#10b981' },
         { from: simState.prepStartMins, to: simState.leaveMins, color: '#fbbf24' },
-        { from: simState.leaveMins, to: simState.arrivalMins, color: '#f43f5e' },
-        { from: simState.arrivalMins, to: simState.targetMins, color: '#0ea5e9' }
+        { from: simState.leaveMins, to: simState.targetMins, color: '#f43f5e' }
       ];
 
       const arcR = clockRadius - 10;
@@ -2010,104 +2454,7 @@
     }
 
     // =========================================================================
-    // 5. GESTIONE MODALE PREFERITI (AGGIUNGI, MODIFICA, ELIMINA)
-    // =========================================================================
-    let editingPresetIndex = null;
-
-    function persistPresets() {
-      try {
-        localStorage.setItem('ok_tempo_presets', JSON.stringify(realState.presets));
-      } catch (e) {}
-    }
-
-    function openSavePresetModal() {
-      editingPresetIndex = null;
-      document.getElementById('modal-preset-title').textContent = 'Salva posto abituale';
-      document.getElementById('modal-preset-desc').textContent = 'Salva questi tempi per richiamarli con un solo tocco la prossima volta senza doverli ricalcolare.';
-      document.getElementById('btn-save-preset-confirm').textContent = 'Salva';
-      document.getElementById('preset-name-input').value = '';
-      document.getElementById('preset-target-input').value = realState.targetTime;
-      document.getElementById('preset-prep-input').value = realState.prepMinutes;
-      document.getElementById('preset-travel-input').value = realState.travelMinutes;
-      document.getElementById('preset-buffer-input').value = realState.bufferMinutes;
-      document.getElementById('modal-preset').classList.remove('hidden');
-      playGentleChime('pop');
-    }
-
-    function openEditPresetModal(idx) {
-      const p = realState.presets[idx];
-      if (!p) return;
-      editingPresetIndex = idx;
-      document.getElementById('modal-preset-title').textContent = 'Modifica posto abituale';
-      document.getElementById('modal-preset-desc').textContent = 'Aggiorna nome, ora di arrivo o durate per questo posto abituale.';
-      document.getElementById('btn-save-preset-confirm').textContent = 'Aggiorna';
-      document.getElementById('preset-name-input').value = p.name;
-      document.getElementById('preset-target-input').value = p.target;
-      document.getElementById('preset-prep-input').value = p.prep;
-      document.getElementById('preset-travel-input').value = p.travel;
-      document.getElementById('preset-buffer-input').value = p.buffer;
-      document.getElementById('modal-preset').classList.remove('hidden');
-      playGentleChime('pop');
-    }
-
-    function closeSavePresetModal() {
-      editingPresetIndex = null;
-      document.getElementById('modal-preset').classList.add('hidden');
-    }
-
-    function saveNewPreset() {
-      const name = document.getElementById('preset-name-input').value.trim();
-      if (!name) {
-        showToast('Scrivi un nome per il posto (es. Lavoro)');
-        return;
-      }
-
-      const targetVal = document.getElementById('preset-target-input').value || realState.targetTime;
-      const prepVal = Math.max(0, Math.min(120, parseInt(document.getElementById('preset-prep-input').value, 10) || 0));
-      const travelVal = Math.max(1, Math.min(180, parseInt(document.getElementById('preset-travel-input').value, 10) || 5));
-      const bufferVal = Math.max(0, Math.min(60, parseInt(document.getElementById('preset-buffer-input').value, 10) || 0));
-
-      const presetData = {
-        name,
-        target: targetVal,
-        prep: prepVal,
-        travel: travelVal,
-        buffer: bufferVal
-      };
-
-      if (typeof editingPresetIndex === 'number' && realState.presets[editingPresetIndex]) {
-        realState.presets[editingPresetIndex] = presetData;
-        editingPresetIndex = null;
-        persistPresets();
-        renderPresets();
-        applyPresetToCurrentView(presetData);
-        closeSavePresetModal();
-        playGentleChime('success');
-        showToast(`"${name}" aggiornato!`);
-        return;
-      }
-
-      realState.presets.unshift(presetData);
-      if (realState.presets.length > 6) realState.presets.pop();
-      persistPresets();
-      renderPresets();
-      closeSavePresetModal();
-      playGentleChime('success');
-      showToast(`"${name}" salvato nei tuoi posti abituali!`);
-    }
-
-    function deletePreset(idx) {
-      const target = realState.presets[idx];
-      if (!target) return;
-      realState.presets.splice(idx, 1);
-      persistPresets();
-      renderPresets();
-      playGentleChime('pop');
-      showToast(`"${target.name}" eliminato`);
-    }
-
-    // =========================================================================
-    // 6. GENERATORE DINAMICO "ALLENATI CON LE PROVE" (5 MECCANICHE CASUALI)
+    // 5. GENERATORE DINAMICO "ALLENATI CON LE PROVE" (5 MECCANICHE CASUALI)
     // =========================================================================
     const trainingPlaces = [
       { id: 'fermata', name: 'alla fermata del bus', title: 'Fermata del Bus', context: 'Il bus passa' },
@@ -2144,7 +2491,6 @@
       return copy;
     }
 
-    // Genera 4 orari distinti (1 corretto + 3 distrattori plausibili ma sbagliati)
     function buildTimeOptions(correctMins, candidateOffsets) {
       const unique = new Set([correctMins]);
       const shuffledOffsets = shuffleArray(candidateOffsets);
@@ -2164,13 +2510,9 @@
       }));
     }
 
-    /**
-     * Genera ogni volta una domanda nuova e coerente scegliendo tra 5 meccaniche diverse
-     */
     function generateTrainingQuestion() {
-      // 1. Scegli luogo + orario scadenza evitando la stessa coppia due volte di fila
       let place = randomItem(trainingPlaces);
-      let deadlineHour = 8 + Math.floor(Math.random() * 12); // dalle 08:00 alle 19:00
+      let deadlineHour = 8 + Math.floor(Math.random() * 12);
       let deadlineQuarter = randomItem([0, 10, 15, 20, 30, 40, 45, 50]);
       let deadlineMins = deadlineHour * 60 + deadlineQuarter;
 
@@ -2187,7 +2529,6 @@
         safetyCounter++;
       }
 
-      // 2. Scegli meccanica (evitando la stessa identica meccanica due volte di fila se possibile)
       const mechanics = ['backward_departure', 'on_time_check', 'compare_routes', 'two_legs_prep', 'sudden_change'];
       let mechanic = randomItem(mechanics);
       if (mechanic === trainingState.lastMechanic) {
@@ -2200,9 +2541,6 @@
 
       const deadlineStr = minutesToHHMM(deadlineMins);
 
-      // =====================================================================
-      // MECCANICA 1: Partenza a ritroso (Scadenza - Tragitto - Margine)
-      // =====================================================================
       if (mechanic === 'backward_departure') {
         const travel = randomItem([10, 15, 20, 25, 30, 35]);
         const buffer = randomItem([5, 10, 15]);
@@ -2227,9 +2565,6 @@
         };
       }
 
-      // =====================================================================
-      // MECCANICA 2: Verifica puntualità (In tempo o in ritardo?)
-      // =====================================================================
       if (mechanic === 'on_time_check') {
         const prep = randomItem([10, 15, 20]);
         const travel = randomItem([15, 20, 25, 30]);
@@ -2285,9 +2620,6 @@
         };
       }
 
-      // =====================================================================
-      // MECCANICA 3: Confronto tra due opzioni/mezzi rispetto alla scadenza
-      // =====================================================================
       if (mechanic === 'compare_routes') {
         const walkMins = randomItem([25, 30, 35, 40]);
         const busMins = randomItem([10, 15]);
@@ -2347,9 +2679,6 @@
         };
       }
 
-      // =====================================================================
-      // MECCANICA 4: Somma di due tappe prima dell'orario limite
-      // =====================================================================
       if (mechanic === 'two_legs_prep') {
         const prep = randomItem([10, 15, 20]);
         const leg1 = randomItem([10, 15, 20]);
@@ -2376,9 +2705,6 @@
         };
       }
 
-      // =====================================================================
-      // MECCANICA 5: Variazione improvvisa di orario o durata (Imprevisto!)
-      // =====================================================================
       const baseTravel = randomItem([15, 20, 25]);
       const extraDelay = randomItem([10, 15]);
       const shiftType = randomItem(['traffic', 'earlier_event']);
@@ -2445,7 +2771,6 @@
         streakBadge.classList.add('hidden');
       }
 
-      // Render cards dinamiche
       const cardsGrid = document.getElementById('gym-cards-grid');
       cardsGrid.innerHTML = '';
       const colorStyles = {
@@ -2472,7 +2797,6 @@
       document.getElementById('gym-question-text').textContent = q.questionText;
       document.getElementById('gym-question-hint').textContent = q.hint;
 
-      // Render opzioni di risposta
       const optionsGrid = document.getElementById('gym-options-grid');
       optionsGrid.innerHTML = '';
       const hasLongLabels = q.options.some(o => o.label.length > 12);
@@ -2585,7 +2909,7 @@
     }
 
     // =========================================================================
-    // 7. NAVIGAZIONE TAB E INIZIALIZZAZIONE
+    // 6. NAVIGAZIONE TAB E INIZIALIZZAZIONE
     // =========================================================================
     function switchTab(tab) {
       const viewReale = document.getElementById('view-reale');
@@ -2601,13 +2925,30 @@
         tabReale.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition bg-indigo-500 text-white shadow-xs';
         tabPalestra.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition text-slate-300 hover:text-white hover:bg-slate-700/60';
         recalculateRealMode();
+        if (realState.currentPhase === 5) {
+          startClockTickTock();
+        }
       } else {
         viewReale.classList.add('hidden');
         viewPalestra.classList.remove('hidden');
         tabPalestra.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition bg-indigo-500 text-white shadow-xs';
         tabReale.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition text-slate-300 hover:text-white hover:bg-slate-700/60';
+        stopClockTickTock();
       }
     }
+
+    // Salva stato anche quando l'utente cambia scheda/app (es. verso Mappe)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveWizardSessionState();
+        stopClockTickTock();
+      } else if (document.visibilityState === 'visible') {
+        recalculateRealMode();
+        if (realState.currentPhase === 5 && !document.getElementById('view-reale').classList.contains('hidden')) {
+          startClockTickTock();
+        }
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       updateSoundToggleUI();
