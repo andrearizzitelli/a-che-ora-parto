@@ -1201,33 +1201,70 @@
         const ctx = getAudioCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
+
+        // Scatto meccanico breve (tic più acuto, tac più grave)
         const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
         const gain = ctx.createGain();
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(isTock ? 520 : 660, now);
-        osc.frequency.exponentialRampToValueAtTime(isTock ? 260 : 330, now + 0.035);
+        osc.type = 'triangle';
+        overtone.type = 'square';
+
+        const baseFreq = isTock ? 980 : 1240;
+        const endFreq = isTock ? 420 : 560;
+
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.026);
+
+        overtone.frequency.setValueAtTime(baseFreq * 2.15, now);
+        overtone.frequency.exponentialRampToValueAtTime(endFreq * 1.6, now + 0.018);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(isTock ? 1400 : 1850, now);
+        filter.Q.setValueAtTime(2.4, now);
+
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.018, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.022, now + 0.005);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        gain.gain.linearRampToValueAtTime(0.095, now + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
 
-        osc.connect(gain);
+        osc.connect(filter);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(filter);
+        filter.connect(gain);
         gain.connect(ctx.destination);
+
         osc.start(now);
-        osc.stop(now + 0.05);
+        overtone.start(now);
+        osc.stop(now + 0.04);
+        overtone.stop(now + 0.022);
       } catch (e) {}
     }
 
-    function startClockTickTock() {
-      stopClockTickTock();
-      if (!soundManager.enabled || !soundManager.tickTockEnabled) return;
-      if (realState.currentPhase !== 5) return;
+    function canPlayClockTickTock() {
+  const viewReale = document.getElementById('view-reale');
+  const isRealeVisible = viewReale && !viewReale.classList.contains('hidden');
+  return Boolean(
+    soundManager.enabled &&
+    soundManager.tickTockEnabled &&
+    isRealeVisible &&
+    realState.currentPhase === 5 &&
+    simState.isPlaying &&
+    simState.currentSimMins < simState.targetMins
+  );
+}
 
+function syncClockTickTock() {
+  if (canPlayClockTickTock()) {
+    if (!soundManager.tickIntervalId) {
       soundManager.tickPhase = 0;
       playSoftTick(false);
       soundManager.tickIntervalId = setInterval(() => {
-        if (realState.currentPhase !== 5 || !soundManager.enabled || !soundManager.tickTockEnabled) {
+        if (!canPlayClockTickTock()) {
           stopClockTickTock();
           return;
         }
@@ -1235,59 +1272,68 @@
         playSoftTick(soundManager.tickPhase === 1);
       }, 950);
     }
+  } else {
+    stopClockTickTock();
+  }
+}
 
-    function stopClockTickTock() {
-      if (soundManager.tickIntervalId) {
-        clearInterval(soundManager.tickIntervalId);
-        soundManager.tickIntervalId = null;
-      }
-    }
+function startClockTickTock() {
+  stopClockTickTock();
+  syncClockTickTock();
+}
 
-    function updateTickTockUI() {
-      const btn = document.getElementById('btn-toggle-ticktock');
-      const icon = document.getElementById('ticktock-icon');
-      const label = document.getElementById('ticktock-label');
-      if (!btn || !icon || !label) return;
+function stopClockTickTock() {
+  if (soundManager.tickIntervalId) {
+    clearInterval(soundManager.tickIntervalId);
+    soundManager.tickIntervalId = null;
+  }
+}
 
-      const isActive = soundManager.enabled && soundManager.tickTockEnabled;
-      btn.setAttribute('aria-pressed', String(isActive));
+function updateTickTockUI() {
+  const btn = document.getElementById('btn-toggle-ticktock');
+  const icon = document.getElementById('ticktock-icon');
+  const label = document.getElementById('ticktock-label');
+  if (!btn || !icon || !label) return;
 
-      if (isActive) {
-        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-50 border-indigo-300 text-indigo-900 hover:bg-indigo-100 active:scale-95 shrink-0';
-        icon.setAttribute('data-lucide', 'volume-2');
-        icon.className = 'w-4 h-4 text-indigo-600';
-        label.textContent = 'Tic-tac attivo';
-      } else {
-        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-white border-slate-300 text-slate-500 hover:bg-slate-100 active:scale-95 shrink-0';
-        icon.setAttribute('data-lucide', 'volume-x');
-        icon.className = 'w-4 h-4 text-slate-400';
-        label.textContent = 'Tic-tac muto';
-      }
+  const isMuted = !soundManager.tickTockEnabled || !soundManager.enabled;
+  btn.setAttribute('aria-pressed', String(!isMuted));
 
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    }
+  if (!isMuted) {
+    btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-50 border-indigo-300 text-indigo-900 hover:bg-indigo-100 active:scale-95 shrink-0';
+    icon.setAttribute('data-lucide', 'volume-2');
+    icon.className = 'w-4 h-4 text-indigo-600';
+    label.textContent = 'Tic-tac attivo';
+  } else {
+    btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100 active:scale-95 shrink-0';
+    icon.setAttribute('data-lucide', 'volume-x');
+    icon.className = 'w-4 h-4 text-rose-600';
+    label.textContent = 'Tic-tac muto';
+  }
 
-    function toggleTickTockSound() {
-      soundManager.tickTockEnabled = !soundManager.tickTockEnabled;
-      if (soundManager.tickTockEnabled && !soundManager.enabled) {
-        soundManager.enabled = true;
-        updateSoundToggleUI();
-      }
-      try {
-        localStorage.setItem('ok_tempo_ticktock_enabled', String(soundManager.tickTockEnabled));
-      } catch (e) {}
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
 
-      updateTickTockUI();
-      if (soundManager.tickTockEnabled) {
-        startClockTickTock();
-        showToast('Tic-tac dell\'orologio attivato');
-      } else {
-        stopClockTickTock();
-        showToast('Tic-tac silenziato');
-      }
-    }
+function toggleTickTockSound() {
+  soundManager.tickTockEnabled = !soundManager.tickTockEnabled;
+  if (soundManager.tickTockEnabled && !soundManager.enabled) {
+    soundManager.enabled = true;
+    updateSoundToggleUI();
+  }
+  try {
+    localStorage.setItem('ok_tempo_ticktock_enabled', String(soundManager.tickTockEnabled));
+  } catch (e) {}
+
+  updateTickTockUI();
+  syncClockTickTock();
+
+  if (soundManager.tickTockEnabled) {
+    showToast('Tic-tac attivato (suona solo quando l\'orologio si muove)');
+  } else {
+    showToast('Tic-tac silenziato');
+  }
+}
 
     function playGentleChime(type = 'pop') {
       if (!soundManager.enabled) return;
@@ -1313,11 +1359,25 @@
             scheduleSoftNote(ctx, 659.25, 0.18, 0.30, 0.045, 'sine');
             break;
 
+          case 'prep_start':
+            // Segnale netto e deciso: inizia la fase di preparazione
+            scheduleSoftNote(ctx, 587.33, 0.00, 0.18, 0.12, 'triangle');
+            scheduleSoftNote(ctx, 587.33, 0.14, 0.18, 0.12, 'triangle');
+            scheduleSoftNote(ctx, 880.00, 0.28, 0.36, 0.13, 'sawtooth');
+            break;
+
+          case 'leave_now':
+            // Segnale molto marcato: è il momento di uscire / scendere di casa
+            scheduleSoftNote(ctx, 783.99, 0.00, 0.16, 0.14, 'sawtooth');
+            scheduleSoftNote(ctx, 1046.50, 0.15, 0.16, 0.14, 'sawtooth');
+            scheduleSoftNote(ctx, 1046.50, 0.32, 0.20, 0.15, 'triangle');
+            scheduleSoftNote(ctx, 1318.51, 0.50, 0.42, 0.15, 'triangle');
+            break;
+
           case 'alert':
-            scheduleSoftNote(ctx, 698.46, 0.00, 0.32, 0.065, 'sine');
-            scheduleSoftNote(ctx, 880.00, 0.16, 0.32, 0.065, 'sine');
-            scheduleSoftNote(ctx, 1046.50, 0.32, 0.42, 0.065, 'sine');
-            scheduleSoftNote(ctx, 783.99, 0.50, 0.50, 0.055, 'triangle');
+            scheduleSoftNote(ctx, 698.46, 0.00, 0.30, 0.12, 'triangle');
+            scheduleSoftNote(ctx, 880.00, 0.16, 0.30, 0.12, 'triangle');
+            scheduleSoftNote(ctx, 1046.50, 0.32, 0.38, 0.13, 'sawtooth');
             break;
 
           case 'pop':
@@ -1328,7 +1388,7 @@
         }
       } catch (e) {}
     }
-
+    
     function updateSoundToggleUI() {
       const btn = document.getElementById('btn-toggle-sounds');
       const icon = document.getElementById('sound-toggle-icon');
@@ -1691,7 +1751,7 @@
       if (targetPhase === 5) {
         recalculateRealMode();
         openIntegratedClock();
-        startClockTickTock();
+        syncClockTickTock();
         if (playSound) playGentleChime('confirm');
       } else {
         stopIntegratedClock();
@@ -2496,15 +2556,15 @@
       renderStep2ActivitiesSequence();
 
       if (realState.monitorActive) {
-        if (diffToPrep === 0 && !realState.notifiedPrep) {
+        if (diffToPrep <= 0 && diffToLeave > 0 && !realState.notifiedPrep) {
           realState.notifiedPrep = true;
-          playGentleChime('alert');
+          playGentleChime('prep_start');
           showToast(`Sono le ${minutesToHHMM(startPrepMins)}: inizia a prepararti!`);
         }
-        if (diffToLeave === 0 && !realState.notifiedLeave) {
+        if (diffToLeave <= 0 && targetMins - currentMins > 0 && !realState.notifiedLeave) {
           realState.notifiedLeave = true;
-          playGentleChime('alert');
-          showToast(`Sono le ${minutesToHHMM(leaveMins)}: è ora di uscire di casa!`);
+          playGentleChime('leave_now');
+          showToast(`Sono le ${minutesToHHMM(leaveMins)}: è ora di uscire e scendere di casa!`);
         }
       }
     }
@@ -2538,7 +2598,9 @@
       targetMins: 0,
       currentSimMins: 0,
       lastFrameTime: 0,
-      durationMs: 14000
+      durationMs: 14000,
+      playedSimPrep: false,
+      playedSimLeave: false,
     };
 
     function openIntegratedClock() {
@@ -2563,11 +2625,14 @@
     function restartClockSimulation(withSound = true) {
       if (simState.rafId) cancelAnimationFrame(simState.rafId);
       simState.currentSimMins = simState.startMins;
+      simState.playedSimPrep = simState.startMins >= simState.prepStartMins;
+      simState.playedSimLeave = simState.startMins >= simState.leaveMins;
       simState.isPlaying = true;
       simState.lastFrameTime = performance.now();
       if (withSound) playGentleChime('pop');
       updateSimPlayPauseBtn();
       drawClockFrame(simState.currentSimMins);
+      syncClockTickTock();
       simState.rafId = requestAnimationFrame(stepClockSimulation);
     }
 
@@ -2579,6 +2644,7 @@
       simState.isPlaying = !simState.isPlaying;
       playGentleChime('pop');
       updateSimPlayPauseBtn();
+      syncClockTickTock();
       if (simState.isPlaying) {
         simState.lastFrameTime = performance.now();
         simState.rafId = requestAnimationFrame(stepClockSimulation);
@@ -2599,25 +2665,41 @@
     }
 
     function stepClockSimulation(now) {
-      if (!simState.isPlaying) return;
+      if (!simState.isPlaying) {
+        stopClockTickTock();
+        return;
+      }
       const dt = now - simState.lastFrameTime;
       simState.lastFrameTime = now;
 
       const totalSpan = Math.max(1, simState.targetMins - simState.startMins);
       const minsPerMs = totalSpan / simState.durationMs;
       simState.currentSimMins += dt * minsPerMs;
+      if (!simState.playedSimPrep && simState.currentSimMins >= simState.prepStartMins) {
+        simState.playedSimPrep = true;
+        playGentleChime('prep_start');
+      }
+      if (!simState.playedSimLeave && simState.currentSimMins >= simState.leaveMins) {
+        simState.playedSimLeave = true;
+        playGentleChime('leave_now');
+      }
 
       if (simState.currentSimMins >= simState.targetMins) {
         simState.currentSimMins = simState.targetMins;
         simState.isPlaying = false;
+        stopClockTickTock();
         playGentleChime('success');
         updateSimPlayPauseBtn();
+        drawClockFrame(simState.currentSimMins);
+        return;
       }
 
       drawClockFrame(simState.currentSimMins);
 
       if (simState.isPlaying) {
         simState.rafId = requestAnimationFrame(stepClockSimulation);
+      } else {
+        stopClockTickTock();
       }
     }
 
