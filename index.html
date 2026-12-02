@@ -97,17 +97,17 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Interruttore Suoni Leggeri -->
+          <!-- Interruttore Suoni -->
           <button
             id="btn-toggle-sounds"
             type="button"
             onclick="toggleSoundEffects()"
-            title="Attiva o silenzia i suoni leggeri"
-            aria-label="Suoni leggeri"
+            title="Attiva o silenzia i suoni"
+            aria-label="Suoni"
             class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-xs font-semibold px-2.5 py-2 rounded-xl flex items-center gap-1.5 transition"
           >
             <i id="sound-toggle-icon" data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
-            <span id="sound-toggle-label" class="hidden xs:inline sm:inline">Suoni leggeri</span>
+            <span id="sound-toggle-label" class="hidden xs:inline sm:inline">Suoni</span>
           </button>
 
           <!-- Pulsante Installa PWA (visibile se supportato dal browser) -->
@@ -126,7 +126,7 @@
         </button>
         <button id="tab-palestra" onclick="switchTab('palestra')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs transition text-slate-300 hover:text-white hover:bg-slate-700/60">
           <i data-lucide="dumbbell" class="w-4 h-4 shrink-0"></i>
-          <span>Allenati con le prove</span>
+          <span>Quiz d'allenamento</span>
         </button>
       </nav>
     </div>
@@ -1399,7 +1399,7 @@ function toggleTickTockSound() {
         btn.className = 'bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 border border-slate-700 text-xs font-semibold px-2.5 py-2 rounded-xl flex items-center gap-1.5 transition';
         icon.setAttribute('data-lucide', 'volume-2');
         icon.className = 'w-4 h-4 text-emerald-400';
-        label.textContent = 'Suoni leggeri';
+        label.textContent = 'Suoni';
       } else {
         btn.className = 'bg-slate-800/60 hover:bg-slate-700 active:scale-95 text-slate-400 border border-slate-700/70 text-xs font-semibold px-2.5 py-2 rounded-xl flex items-center gap-1.5 transition';
         icon.setAttribute('data-lucide', 'volume-x');
@@ -1423,10 +1423,10 @@ function toggleTickTockSound() {
         if (realState.currentPhase === 5 && soundManager.tickTockEnabled) {
           startClockTickTock();
         }
-        showToast('Suoni leggeri attivati');
+        showToast('Suoni attivati');
       } else {
         stopClockTickTock();
-        showToast('Suoni leggeri disattivati');
+        showToast('Suoni disattivati');
       }
     }
 
@@ -1636,15 +1636,17 @@ function toggleTickTockSound() {
         { name: 'Fermata Bus', target: '08:15', prep: 15, travel: 10 }
       ],
       activities: [
-        { id: 'act-bagno', name: 'Andare in bagno', icon: 'toilet', mins: 5, checked: true },
+        { id: 'act-colazione', name: 'Colazione', icon: 'coffee', mins: 10, checked: false },
+        { id: 'act-bagno', name: 'Andare in bagno', icon: 'toilet', mins: 10, checked: false },
+        { id: 'act-doccia', name: 'Doccia', icon: 'shower-head', mins: 15, checked: false },
         { id: 'act-denti', name: 'Lavarsi i denti', icon: 'toothbrush', mins: 5, checked: true },
         { id: 'act-vestirsi', name: 'Vestirsi e scarpe', icon: 'shirt', mins: 5, checked: true },
-        { id: 'act-colazione', name: 'Colazione', icon: 'coffee', mins: 15, checked: false },
-        { id: 'act-doccia', name: 'Doccia', icon: 'shower-head', mins: 15, checked: false }
+        { id: 'act-zaino', name: 'Preparare lo zaino', icon: 'backpack', mins: 10, checked: false },
+        { id: 'act-riordinare', name: 'Riordinare', icon: 'broom', mins: 5, checked: false },
       ],
       routines: [
-        { name: 'Uscita veloce', activityIds: ['act-bagno', 'act-denti', 'act-vestirsi'] },
-        { name: 'Mattina completa', activityIds: ['act-bagno', 'act-doccia', 'act-colazione', 'act-denti', 'act-vestirsi'] }
+        { name: 'Uscita veloce', activityIds: ['act-denti', 'act-vestirsi'] },
+        { name: 'Mattina completa', activityIds: ['act-bagno', 'act-doccia', 'act-colazione', 'act-denti', 'act-vestirsi', 'act-zaino', 'act-riordinare'] }
       ]
     };
 
@@ -2824,7 +2826,7 @@ function toggleTickTockSound() {
       { id: 'pub', name: 'al pub', title: 'Uscita al pub con gli amici', context: 'L\'appuntamento è' },
       { id: 'pizzeria', name: 'in pizzeria', title: 'In pizzeria con gli amici', context: 'Hanno prenotato' },
       { id: 'bar', name: 'al bar', title: 'Caffé con un amico', context: 'L\'appuntamento è' },
-      { id: 'uscita', name: 'uscita', title: 'Giro con gli amici', context: 'Ci si vede' },
+      { id: 'uscita', name: 'in centro', title: 'Giro con gli amici', context: 'Ci si vede' },
       { id: 'associazione', name: 'all\'associazione', title: 'Attività all\'associazione', context: "L'attività inizia" },
       { id: 'palestra', name: 'in palestra', title: 'Allenamento in Palestra', context: 'La lezione inizia' },
       { id: 'dentista', name: 'dal dentista', title: 'Visita dal Dentista', context: 'La visita è fissata' },
