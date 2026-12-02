@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="A che ora parto?" />
-  <title>Training gestione del tempo &amp; appuntamenti</title>
+  <title>A che ora parto? — Training gestione del tempo &amp; appuntamenti</title>
 
   <!-- Manifest PWA per GitHub Pages -->
   <link rel="manifest" href="./manifest.json" />
@@ -883,7 +883,7 @@
     <!-- =================================================== -->
     <footer class="pt-4 pb-2 text-center text-slate-500 border-t border-slate-200/80 space-y-1.5">
       <div class="text-xs font-bold uppercase tracking-wider text-slate-600">
-        A che ora parto? • training gestione del tempo &amp; appuntamenti
+        Training gestione del tempo &amp; appuntamenti
       </div>
       <div class="text-xs font-medium text-slate-500">
         Ideato da <span class="font-semibold text-slate-700">Andrea Rizzitelli</span> - Job Coach
@@ -2821,12 +2821,18 @@ function toggleTickTockSound() {
     const trainingPlaces = [
       { id: 'fermata', name: 'alla fermata del bus', title: 'Fermata del Bus', context: 'Il bus passa' },
       { id: 'stazione', name: 'in stazione', title: 'Treno in Stazione', context: 'Il treno parte' },
-      { id: 'scuola', name: 'a scuola', title: 'Ingresso a Scuola', context: 'La campanella suona' },
-      { id: 'centro', name: 'al centro diurno', title: 'Attività al Centro', context: "L'attività inizia" },
+      { id: 'pub', name: 'al pub', title: 'Uscita al pub con gli amici', context: 'L\'appuntamento è' },
+      { id: 'pizzeria', name: 'in pizzeria', title: 'In pizzeria con gli amici', context: 'Hanno prenotato' },
+      { id: 'bar', name: 'al bar', title: 'Caffé con un amico', context: 'L\'appuntamento è' },
+      { id: 'uscita', name: 'uscita', title: 'Giro con gli amici', context: 'Ci si vede' },
+      { id: 'associazione', name: 'all\'associazione', title: 'Attività all\'associazione', context: "L'attività inizia" },
       { id: 'palestra', name: 'in palestra', title: 'Allenamento in Palestra', context: 'La lezione inizia' },
       { id: 'dentista', name: 'dal dentista', title: 'Visita dal Dentista', context: 'La visita è fissata' },
-      { id: 'tirocinio', name: 'al laboratorio di lavoro', title: 'Turno al Laboratorio', context: 'Il turno comincia' },
-      { id: 'commissione', name: 'alle poste per una commissione', title: 'Commissione alle Poste', context: 'Hai prenotato il turno' }
+      { id: 'medico', name: 'dal medico', title: 'Visita dal medico', context: 'La visita è fissata' },
+      { id: 'tirocinio', name: 'al laboratorio di lavoro', title: 'Turno al lavoro', context: 'Il turno comincia' },
+      { id: 'commissione', name: 'alle poste per una commissione', title: 'Commissione alle Poste', context: 'Hai prenotato il turno' },
+      { id: 'supermercato', name: 'al supermercato', title: 'Spesa al Supermercato', context: 'La spesa è prevista' },
+      { id: 'biblioteca', name: 'in biblioteca', title: 'Apertura Biblioteca', context: 'La sala apre' },
     ];
 
     const trainingState = {
@@ -2905,26 +2911,23 @@ function toggleTickTockSound() {
 
       if (mechanic === 'backward_departure') {
         const travel = randomItem([10, 15, 20, 25, 30, 35]);
-        const buffer = randomItem([5, 10, 15]);
-        const correctLeave = deadlineMins - travel - buffer;
+        const correctLeave = deadlineMins - travel;
 
         return {
-          mechanic,
           badge: 'Sfida 1 • Calcolo a ritroso',
           title: place.title,
-          story: `${place.context} alle ${deadlineStr}. Per arrivare ${place.name} ci vogliono ${travel} minuti di tragitto, e vuoi tenere ${buffer} minuti extra per gli imprevisti.`,
+          story: `${place.context} alle ${deadlineStr}. Per arrivare ${place.name} ci vogliono ${travel} minuti di tragitto.`,
           cards: [
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
             { label: 'Tempo tragitto', value: `${travel} min`, color: 'rose' },
-            { label: 'Extra imprevisti', value: `${buffer} min`, color: 'sky' },
             { label: 'Destinazione', value: place.title, color: 'amber' }
           ],
-          questionText: 'Entro che ora devi USCIRE DI CASA per arrivare sereno?',
-          hint: `Parti dalle ${deadlineStr} e torna indietro di ${travel + buffer} minuti (${travel} + ${buffer}).`,
+          questionText: 'Entro che ora devi USCIRE DI CASA per arrivare in tempo?',
+          hint: `Parti dalle ${deadlineStr} e torna indietro di ${travel} minuti.`,
           options: buildTimeOptions(correctLeave, [-20, -15, -10, +5, +10, +15, +20]),
-          explanationOk: `Ottimo calcolo! Togliendo ${travel} min di tragitto e ${buffer} min di margine dalle ${deadlineStr}, esci alle ${minutesToHHMM(correctLeave)}.`,
-          explanationKo: `Partendo dalle ${deadlineStr} e togliendo ${travel + buffer} minuti totali (${travel} min tragitto + ${buffer} min extra), l'orario giusto per uscire è ${minutesToHHMM(correctLeave)}.`,
-          formula: `${deadlineStr} − ${travel} min − ${buffer} min = ${minutesToHHMM(correctLeave)}`
+          explanationOk: `Ottimo calcolo! Togliendo ${travel} min di tragitto dalle ${deadlineStr}, esci alle ${minutesToHHMM(correctLeave)}.`,
+          explanationKo: `Partendo dalle ${deadlineStr} e togliendo ${travel} minuti di tragitto, l'orario giusto per uscire è ${minutesToHHMM(correctLeave)}.`,
+          formula: `${deadlineStr} − ${travel} min = ${minutesToHHMM(correctLeave)}`
         };
       }
 
