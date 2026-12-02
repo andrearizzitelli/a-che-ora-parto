@@ -163,10 +163,21 @@
       <!-- FASE 1: APPUNTAMENTO ABITUALE O NUOVO ORARIO / DESTINAZIONE     -->
       <!-- =============================================================== -->
       <div id="real-phase-1" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
-        <!-- Illustrazione SVG Pulita in Testata (Offline-ready, alto contrasto) -->
+        <!-- Illustrazione SVG Pulita in Testata + Aiuto Contestuale -->
         <div class="flex items-center justify-between gap-3 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5">
-          <div class="space-y-0.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Passo 1</span>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Passo 1</span>
+              <button
+                type="button"
+                onclick="openContextualHelp('real_1')"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100 active:scale-95 transition"
+                aria-label="Aiuto per il Passo 1"
+              >
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>Aiuto</span>
+              </button>
+            </div>
             <h2 class="text-base font-extrabold text-slate-900">Dove e a che ora vai?</h2>
             <p class="text-xs text-slate-600">Scegli un posto abituale oppure imposta un nuovo orario.</p>
           </div>
@@ -245,10 +256,21 @@
       <!-- FASE 2: TEMPO DI PREPARAZIONE (DIRETTA O CON ATTIVITÀ)          -->
       <!-- =============================================================== -->
       <div id="real-phase-2" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
-        <!-- Illustrazione SVG Pulita in Testata -->
+        <!-- Illustrazione SVG Pulita in Testata + Aiuto Contestuale -->
         <div class="flex items-center justify-between gap-3 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5">
-          <div class="space-y-0.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Passo 2</span>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Passo 2</span>
+              <button
+                type="button"
+                onclick="openContextualHelp('real_2')"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 active:scale-95 transition"
+                aria-label="Aiuto per il Passo 2"
+              >
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>Aiuto</span>
+              </button>
+            </div>
             <h2 class="text-base font-extrabold text-slate-900">Tempo di preparazione</h2>
             <p class="text-xs text-slate-600">Quanti minuti ti servono prima di uscire?</p>
           </div>
@@ -353,10 +375,21 @@
       <!-- FASE 3: TEMPO DI TRAGITTO + SUPPORTO MAPPE CON STATO SALVATO    -->
       <!-- =============================================================== -->
       <div id="real-phase-3" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
-        <!-- Illustrazione SVG Pulita in Testata -->
+        <!-- Illustrazione SVG Pulita in Testata + Aiuto Contestuale -->
         <div class="flex items-center justify-between gap-3 bg-rose-50/80 border border-rose-200/80 rounded-2xl p-3.5">
-          <div class="space-y-0.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Passo 3</span>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Passo 3</span>
+              <button
+                type="button"
+                onclick="openContextualHelp('real_3')"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 active:scale-95 transition"
+                aria-label="Aiuto per il Passo 3"
+              >
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>Aiuto</span>
+              </button>
+            </div>
             <h2 class="text-base font-extrabold text-slate-900">Tempo di tragitto</h2>
             <p class="text-xs text-slate-600">Quanto dura il viaggio da casa fino a destinazione?</p>
           </div>
@@ -452,10 +485,21 @@
       <!-- FASE 4: RIEPILOGO COMPLETO E SALVATAGGIO APPUNTAMENTO ABITUALE  -->
       <!-- =============================================================== -->
       <div id="real-phase-4" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
-        <!-- Illustrazione SVG Pulita in Testata -->
+        <!-- Illustrazione SVG Pulita in Testata + Aiuto Contestuale -->
         <div class="flex items-center justify-between gap-3 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5">
-          <div class="space-y-0.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Passo 4</span>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Passo 4</span>
+              <button
+                type="button"
+                onclick="openContextualHelp('real_4')"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 active:scale-95 transition"
+                aria-label="Aiuto per il Passo 4"
+              >
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>Aiuto</span>
+              </button>
+            </div>
             <h2 class="text-base font-extrabold text-slate-900">Controlla il riepilogo</h2>
             <p class="text-xs text-slate-600">Verifica i dati prima di vedere l'orario di partenza.</p>
           </div>
@@ -553,10 +597,21 @@
 
         <!-- Card Principale Risultato + Orologio Analogico -->
         <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-indigo-100 space-y-5">
-          <!-- Testata con Illustrazione SVG Pulita e Stato -->
+          <!-- Testata con Illustrazione SVG Pulita, Aiuto Contestuale e Stato -->
           <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Passo 5 • Il tuo orario</span>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Passo 5 • Il tuo orario</span>
+                <button
+                  type="button"
+                  onclick="openContextualHelp('real_5')"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 active:scale-95 transition"
+                  aria-label="Aiuto per il Passo 5"
+                >
+                  <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                  <span>Aiuto</span>
+                </button>
+              </div>
               <h2 id="final-dest-heading" class="text-base font-extrabold text-slate-900">Quando prepararti e partire</h2>
             </div>
             <span id="real-status-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
@@ -736,13 +791,22 @@
     <!-- ===================================================== -->
     <section id="view-palestra" class="hidden space-y-5">
 
-      <!-- Intestazione Meccanica e Punteggio -->
+      <!-- Intestazione Meccanica, Aiuto Contestuale e Punteggio -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="gym-level-badge" class="text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg">
               Sfida Dinamica
             </span>
+            <button
+              type="button"
+              onclick="openContextualHelp('gym')"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 active:scale-95 transition"
+              aria-label="Aiuto per questa prova"
+            >
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+              <span>Aiuto</span>
+            </button>
             <span id="gym-streak-badge" class="hidden text-xs font-bold bg-amber-100 text-amber-800 px-2 py-1 rounded-lg">
               Serie: 0
             </span>
@@ -854,9 +918,20 @@
   <div id="modal-prep-builder" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Header Modale -->
-      <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+      <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-base font-extrabold text-amber-950">Componi la preparazione</h3>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-extrabold text-amber-950">Componi la preparazione</h3>
+            <button
+              type="button"
+              onclick="openContextualHelp('modal_prep')"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 active:scale-95 transition"
+              aria-label="Aiuto per la lista attività"
+            >
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+              <span>Aiuto</span>
+            </button>
+          </div>
           <p class="text-xs text-amber-800">Spunta, modifica, elimina o sposta su/giù per mettere in ordine</p>
         </div>
         <button onclick="closePrepBuilderModal()" class="text-amber-900/60 hover:text-amber-950 p-1">
@@ -980,6 +1055,52 @@
     </div>
   </div>
 
+  <!-- =================================================== -->
+  <!-- MODALE 3: AIUTO CONTESTUALE SCHERMATA CORRENTE      -->
+  <!-- =================================================== -->
+  <div
+    id="modal-contextual-help"
+    onclick="if (event.target === this) closeContextualHelp()"
+    class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[70] flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="help-modal-title"
+  >
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border-2 border-indigo-100 space-y-4 step-fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <i data-lucide="help-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span id="help-modal-badge" class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Guida rapida</span>
+            <h3 id="help-modal-title" class="text-base font-extrabold text-slate-900 leading-tight">Cosa fare qui</h3>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeContextualHelp()"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+          aria-label="Chiudi aiuto"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="help-modal-body" class="space-y-2.5 text-xs text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+        <!-- Popolato dinamicamente in base alla schermata attiva -->
+      </div>
+
+      <button
+        type="button"
+        onclick="closeContextualHelp()"
+        class="w-full py-3 px-4 rounded-xl font-extrabold text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition active:scale-98"
+      >
+        Ho capito
+      </button>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICA INTERNA -->
   <div id="toast-box" class="fixed top-20 inset-x-4 max-w-md mx-auto bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg transform -translate-y-32 opacity-0 transition-all duration-300 z-50 flex items-center gap-2.5">
     <i data-lucide="bell" class="w-4 h-4 text-amber-400 shrink-0"></i>
@@ -1074,9 +1195,6 @@
       osc.stop(now + duration + 0.02);
     }
 
-    /**
-     * Suono tic-tac morbido e ovattato per l'orologio finale (sensibilità sensoriale)
-     */
     function playSoftTick(isTock = false) {
       if (!soundManager.enabled || !soundManager.tickTockEnabled) return;
       try {
@@ -1087,11 +1205,9 @@
         const gain = ctx.createGain();
 
         osc.type = 'sine';
-        // Frequenza dolce e calda: leggermente più alta per "tic", più bassa per "tac"
         osc.frequency.setValueAtTime(isTock ? 520 : 660, now);
         osc.frequency.exponentialRampToValueAtTime(isTock ? 260 : 330, now + 0.035);
 
-        // Volume molto basso e inviluppo privo di asprezze
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(0.022, now + 0.005);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
@@ -1264,6 +1380,181 @@
     }
 
     // =========================================================================
+    // 2B. AIUTO CONTESTUALE SPECIFICO PER OGNI SINGOLA SCHERMATA
+    // =========================================================================
+    function getContextualHelpContent(screenKey) {
+      if (screenKey === 'real_1') {
+        return {
+          badge: 'Passo 1 di 5 • Orario e luogo',
+          title: 'Come compilare questa schermata',
+          items: [
+            '<strong>Se è un posto dove vai spesso:</strong> tocca uno degli <em>Appuntamenti abituali</em> in alto. Caricherà subito orario e tempi salvati.',
+            '<strong>Se è un appuntamento nuovo:</strong> scrivi il nome (facoltativo) e imposta l\'<strong>orario esatto in cui devi arrivare</strong> nel riquadro grande.',
+            '<strong>Come andare avanti:</strong> tocca il pulsante blu <em>"Continua: Preparazione"</em> in basso.'
+          ]
+        };
+      }
+
+      if (screenKey === 'real_2') {
+        return {
+          badge: 'Passo 2 di 5 • Preparazione',
+          title: 'Quanto tempo ti serve prima di uscire',
+          items: [
+            '<strong>Scelta rapida:</strong> tocca un pulsante (10m, 15m, 30m...) oppure sposta il cursore per scegliere i minuti totali che ti servono per prepararti.',
+            '<strong>Se preferisci andare passo-passo:</strong> tocca <em>"Componi attività"</em> per spuntare le singole azioni (bagno, denti, vestirsi) e sommare i minuti in automatico.',
+            '<strong>Come andare avanti:</strong> tocca <em>"Continua: Tragitto"</em> in basso a destra.'
+          ]
+        };
+      }
+
+      if (screenKey === 'real_3') {
+        return {
+          badge: 'Passo 3 di 5 • Tragitto',
+          title: 'Quanto dura il viaggio da casa a destinazione',
+          items: [
+            '<strong>Imposta i minuti:</strong> scegli un pulsante rapido o usa il cursore per indicare quanto dura il percorso (a piedi, in bus o in auto).',
+            '<strong>Non sai quanti minuti ci vogliono?</strong> Tocca <em>"Calcola percorso su Mappe"</em> per guardare il percorso sulle mappe e poi torna qui a inserire i minuti.',
+            '<strong>Come andare avanti:</strong> tocca <em>"Continua: Riepilogo"</em>.'
+          ]
+        };
+      }
+
+      if (screenKey === 'real_4') {
+        return {
+          badge: 'Passo 4 di 5 • Riepilogo',
+          title: 'Controlla i dati prima del calcolo',
+          items: [
+            '<strong>Verifica i 4 valori:</strong> controlla che destinazione, orario di arrivo, preparazione e tragitto siano corretti. Se vuoi cambiarne uno, tocca <em>"Indietro"</em>.',
+            '<strong>Vuoi ricordarlo per la prossima volta?</strong> Scrivi un nome nel riquadro azzurro e tocca <em>"Salva abituale"</em>.',
+            '<strong>Come vedere l\'orario:</strong> tocca il pulsante verde <em>"Vedi orario e orologio"</em>.'
+          ]
+        };
+      }
+
+      if (screenKey === 'real_5') {
+        return {
+          badge: 'Passo 5 di 5 • Il tuo orario',
+          title: 'Come leggere gli orari e l\'orologio',
+          items: [
+            '<strong>Riquadro giallo (Inizia a prepararti):</strong> è l\'ora in cui devi smettere quello che stai facendo e iniziare a prepararti.',
+            '<strong>Riquadro rosso (Esci di casa):</strong> è l\'ora in cui devi chiudere la porta e partire.',
+            '<strong>Orologio analogico:</strong> mostra i colori del tempo libero (verde), preparazione (giallo) e tragitto (rosso). Puoi silenziare il tic-tac dal pulsante in alto a destra dell\'orologio.',
+            '<strong>Avviso sonoro:</strong> tocca il pulsante blu in basso per ricevere un suono quando arriva l\'ora di prepararti e di uscire.'
+          ]
+        };
+      }
+
+      if (screenKey === 'modal_prep') {
+        return {
+          badge: 'Lista attività',
+          title: 'Come comporre la tua preparazione',
+          items: [
+            '<strong>Spunta le attività:</strong> tocca una riga per selezionarla o deselezionarla. Il totale in basso si aggiorna da solo.',
+            '<strong>Ordina e regola i minuti:</strong> usa le frecce <strong>↑ ↓</strong> per mettere le azioni nell\'ordine in cui le fai e i tasti <strong>− / +</strong> per cambiare i minuti.',
+            '<strong>Conferma:</strong> tocca <em>"Usa questo tempo"</em> in basso a destra per tornare al Passo 2.'
+          ]
+        };
+      }
+
+      if (screenKey === 'gym') {
+        const mech = trainingState.currentQuestion ? trainingState.currentQuestion.mechanic : '';
+
+        if (mech === 'backward_departure') {
+          return {
+            badge: 'Allenamento • Calcolo a ritroso',
+            title: 'Come risolvere questa prova',
+            items: [
+              '<strong>1. Leggi i riquadri colorati:</strong> guarda l\'<em>Orario limite</em> in cui devi arrivare, i minuti di <em>Tragitto</em> e i minuti <em>Extra imprevisti</em>.',
+              '<strong>2. Torna indietro nel tempo:</strong> somma i minuti di tragitto + extra e sottraili dall\'orario limite.',
+              '<strong>3. Scegli e verifica:</strong> tocca l\'orario giusto tra i 4 pulsanti e premi <em>"Verifica la mia scelta"</em>.'
+            ]
+          };
+        }
+
+        if (mech === 'on_time_check') {
+          return {
+            badge: 'Allenamento • Sei in tempo?',
+            title: 'Come risolvere questa prova',
+            items: [
+              '<strong>1. Somma i minuti necessari:</strong> metti insieme i minuti di <em>Preparazione</em> e i minuti di <em>Tragitto</em>.',
+              '<strong>2. Aggiungi all\'ora attuale:</strong> parti dall\'<em>Ora attuale</em> e aggiungi il totale dei minuti per scoprire a che ora arrivi.',
+              '<strong>3. Confronta con l\'orario limite:</strong> se arrivi prima o all\'ora esatta sei in tempo; se arrivi dopo sei in ritardo.'
+            ]
+          };
+        }
+
+        if (mech === 'compare_routes') {
+          return {
+            badge: 'Allenamento • Confronto opzioni',
+            title: 'Come risolvere questa prova',
+            items: [
+              '<strong>1. Calcola quanti minuti hai:</strong> conta quanti minuti passano dall\'<em>Ora attuale</em> all\'<em>Orario limite</em>.',
+              '<strong>2. Confronta le due strade:</strong> per il Bus somma i minuti di attesa + i minuti di corsa, poi confronta con i minuti a Piedi.',
+              '<strong>3. Scegli la frase corretta:</strong> verifica quale opzione ti permette di arrivare entro l\'orario limite (anche al minuto esatto).'
+            ]
+          };
+        }
+
+        if (mech === 'two_legs_prep') {
+          return {
+            badge: 'Allenamento • Somma delle tappe',
+            title: 'Come risolvere questa prova',
+            items: [
+              '<strong>1. Somma tutte le durate:</strong> metti insieme <em>Preparazione</em> + <em>Tappa 1</em> + <em>Tappa 2</em>.',
+              '<strong>2. Torna indietro dall\'orario limite:</strong> sottrai il totale dei minuti dall\'orario di arrivo.',
+              '<strong>3. Scegli l\'ora di inizio:</strong> tocca l\'orario in cui devi iniziare a prepararti e premi verifica.'
+            ]
+          };
+        }
+
+        return {
+          badge: 'Allenamento • Cambio di programma',
+          title: 'Come risolvere questa prova',
+          items: [
+            '<strong>1. Guarda cosa è cambiato:</strong> controlla nei riquadri se è aumentato il tempo di viaggio oppure se è stato anticipato l\'orario limite.',
+            '<strong>2. Ricalcola la partenza:</strong> togli il tempo di tragitto aggiornato dal nuovo orario limite.',
+            '<strong>3. Conferma:</strong> seleziona l\'orario corretto e tocca <em>"Verifica la mia scelta"</em>.'
+          ]
+        };
+      }
+
+      return {
+        badge: 'Guida rapida',
+        title: 'Cosa fare qui',
+        items: ['Segui i passaggi indicati nella schermata corrente.']
+      };
+    }
+
+    function openContextualHelp(screenKey) {
+      const data = getContextualHelpContent(screenKey);
+      const modal = document.getElementById('modal-contextual-help');
+      const badgeEl = document.getElementById('help-modal-badge');
+      const titleEl = document.getElementById('help-modal-title');
+      const bodyEl = document.getElementById('help-modal-body');
+
+      if (!modal || !badgeEl || !titleEl || !bodyEl) return;
+
+      badgeEl.textContent = data.badge;
+      titleEl.textContent = data.title;
+      bodyEl.innerHTML = data.items
+        .map(text => `<div class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span><p>${text}</p></div>`)
+        .join('');
+
+      modal.classList.remove('hidden');
+      playGentleChime('pop');
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function closeContextualHelp() {
+      const modal = document.getElementById('modal-contextual-help');
+      if (modal) modal.classList.add('hidden');
+      playGentleChime('pop');
+    }
+
+    // =========================================================================
     // 3. STATO E LOGICA FLUSSO SEQUENZIALE IN 5 FASI + SALVATAGGIO STATO
     // =========================================================================
     const WIZARD_STATE_KEY = 'ok_tempo_wizard_session_v2';
@@ -1271,7 +1562,7 @@
     const realState = {
       currentPhase: 1, // 1..5
       destinationName: '',
-      loadedPresetIndex: null, // indice del preset richiamato (se presente)
+      loadedPresetIndex: null,
       targetTime: '16:00',
       prepMode: 'direct', // 'direct' | 'activities'
       prepMinutes: 15,
@@ -1297,7 +1588,6 @@
       ]
     };
 
-    // Carica preferiti, attività, routine e stato corrente salvato (es. al rientro da Mappe)
     try {
       const savedPresets = localStorage.getItem('ok_tempo_presets');
       if (savedPresets) {
@@ -1341,7 +1631,6 @@
         const raw = sessionStorage.getItem(WIZARD_STATE_KEY) || localStorage.getItem(WIZARD_STATE_KEY);
         if (!raw) return false;
         const data = JSON.parse(raw);
-        // Ripristina se salvato nelle ultime 6 ore
         if (data && data.savedAt && (Date.now() - data.savedAt) < 6 * 3600 * 1000) {
           realState.currentPhase = Math.min(5, Math.max(1, data.currentPhase || 1));
           realState.destinationName = data.destinationName || '';
@@ -1375,7 +1664,6 @@
       const targetPhase = Math.min(5, Math.max(1, phaseNum));
       realState.currentPhase = targetPhase;
 
-      // Nasconde tutte e 5 le fasi e mostra solo quella corrente
       for (let i = 1; i <= 5; i++) {
         const el = document.getElementById(`real-phase-${i}`);
         const bar = document.getElementById(`prog-bar-${i}`);
@@ -1396,7 +1684,6 @@
       const labelEl = document.getElementById('wizard-phase-label');
       if (labelEl) labelEl.textContent = PHASE_LABELS[targetPhase];
 
-      // Aggiornamenti specifici per fase
       if (targetPhase === 4) {
         populatePhase4Summary();
       }
@@ -1426,7 +1713,6 @@
       const roundedMins = Math.ceil(futureMins / 15) * 15;
       realState.targetTime = minutesToHHMM(roundedMins);
 
-      // Ripristina l'eventuale sessione in corso (es. rientro dall'app Mappe)
       const restored = restoreWizardSessionState();
 
       const timeInput = document.getElementById('real-target-time');
@@ -1449,7 +1735,6 @@
         saveWizardSessionState();
       });
 
-      // Aggiorna etichetta pulsante mappe su iOS/Apple
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const mapsLabel = document.getElementById('btn-maps-label');
       if (mapsLabel && isIOS) {
@@ -1507,7 +1792,6 @@
             : 'bg-slate-50 hover:bg-indigo-50/60 border-slate-200'
         }`;
 
-        // Un tocco carica i dati e passa subito alla verifica preparazione (o rimane selezionato)
         const mainBtn = document.createElement('button');
         mainBtn.type = 'button';
         mainBtn.className = 'flex-1 text-left active:scale-99 transition';
@@ -1522,7 +1806,6 @@
         `;
         mainBtn.onclick = () => applyPresetToCurrentView(p, idx);
 
-        // Azione discreta e non invasiva di eliminazione
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.title = `Rimuovi ${p.name}`;
@@ -1659,7 +1942,6 @@
     }
 
     function openExternalMaps() {
-      // Salva lo stato prima di aprire l'app esterna così al rientro si riprende da Fase 3
       saveWizardSessionState();
       playGentleChime('pop');
 
@@ -1673,7 +1955,6 @@
       }
 
       if (isIOS) {
-        // Su iOS apre Apple Mappe con schermata indicazioni (da luogo a luogo)
         const appleUrl = dest
           ? `https://maps.apple.com/?daddr=${encodedDest}&dirflg=d`
           : 'https://maps.apple.com/?dirflg=d';
@@ -1743,7 +2024,6 @@
         return;
       }
 
-      // Controlla se esiste già un abituale con lo stesso nome per aggiornarlo
       const existingIdx = realState.presets.findIndex(
         p => p.name.toLowerCase() === finalName.toLowerCase()
       );
@@ -2547,6 +2827,7 @@
         const correctLeave = deadlineMins - travel - buffer;
 
         return {
+          mechanic,
           badge: 'Sfida 1 • Calcolo a ritroso',
           title: place.title,
           story: `${place.context} alle ${deadlineStr}. Per arrivare ${place.name} ci vogliono ${travel} minuti di tragitto, e vuoi tenere ${buffer} minuti extra per gli imprevisti.`,
@@ -2602,6 +2883,7 @@
         ]);
 
         return {
+          mechanic,
           badge: 'Sfida 2 • Sei in tempo?',
           title: place.title,
           story: `Adesso sono le ${nowStr} e devi essere ${place.name} entro le ${deadlineStr}. Ti servono ${prep} minuti per prepararti e ${travel} minuti per il tragitto.`,
@@ -2621,46 +2903,83 @@
       }
 
       if (mechanic === 'compare_routes') {
-        const walkMins = randomItem([25, 30, 35, 40]);
-        const busMins = randomItem([10, 15]);
-        const busWait = randomItem([5, 10]);
-        const totalBus = busMins + busWait;
-        const scenarioType = randomItem(['only_bus', 'both_ok_walk_better', 'only_walk']);
-        let availableMins = 30;
-        let correctLabel = '';
-        let explain = '';
+        const scenarioType = randomItem(['only_bus', 'both_ok', 'only_walk']);
+        let walkMins = 30;
+        let busWait = 5;
+        let busMins = 15;
+        let availableMins = 25;
 
         if (scenarioType === 'only_bus') {
-          availableMins = totalBus + 5;
-          correctLabel = `Prendere il bus (${totalBus} min tot): arrivo in tempo`;
-          explain = `A piedi servono ${walkMins} min (arriveresti tardi), mentre col bus ci metti ${busMins} + ${busWait} = ${totalBus} min e arrivi puntuale!`;
+          // Bus chiaramente entro il tempo disponibile (totalBus <= availableMins),
+          // Piedi chiaramente oltre il tempo disponibile (walkMins > availableMins)
+          busWait = randomItem([5, 10]);
+          busMins = randomItem([10, 15]);
+          const totalBusCandidate = busWait + busMins;
+          // Può essere uguale (es. 20 min su 20 min disponibili -> arrivo esatto!) oppure con margine (+5 min)
+          availableMins = totalBusCandidate + randomItem([0, 5]);
+          walkMins = availableMins + randomItem([10, 15]);
         } else if (scenarioType === 'only_walk') {
-          const longBusTotal = walkMins + 10;
-          availableMins = walkMins + 5;
-          correctLabel = `Andare a piedi (${walkMins} min): arrivo prima del bus`;
-          explain = `Aspettando il bus ci metteresti ${longBusTotal} minuti, mentre a piedi in ${walkMins} minuti sei già ${place.name}!`;
+          // Piedi chiaramente entro il tempo disponibile (walkMins <= availableMins),
+          // Bus chiaramente oltre il tempo disponibile (totalBus > availableMins)
+          walkMins = randomItem([15, 20, 25]);
+          availableMins = walkMins + randomItem([0, 5]);
+          busWait = randomItem([15, 20]);
+          busMins = Math.max(10, availableMins - busWait + randomItem([10, 15]));
         } else {
-          availableMins = walkMins + 10;
-          correctLabel = `Vanno bene entrambi: ho ${availableMins} minuti disponibili`;
-          explain = `Hai ${availableMins} minuti prima delle ${deadlineStr}: sia a piedi (${walkMins} min) sia col bus (${totalBus} min) arrivi senza problemi!`;
+          // Entrambe le opzioni rientrano nel tempo disponibile (<= availableMins)
+          walkMins = randomItem([20, 25, 30]);
+          busWait = randomItem([5, 10]);
+          busMins = randomItem([10, 15]);
+          const slowerDuration = Math.max(walkMins, busWait + busMins);
+          availableMins = slowerDuration + randomItem([0, 5, 10]);
         }
+
+        const totalBus = busWait + busMins;
+        const walkOnTime = walkMins <= availableMins;
+        const busOnTime = totalBus <= availableMins;
 
         const nowMins = deadlineMins - availableMins;
         const nowStr = minutesToHHMM(nowMins);
+        const walkArrivalStr = minutesToHHMM(nowMins + walkMins);
+        const busArrivalStr = minutesToHHMM(nowMins + totalBus);
 
-        const rawDistractors = [
-          `Andare a piedi (${walkMins} min): ci metto meno`,
-          `Prendere il bus (${totalBus} min tot): arrivo in tempo`,
-          `Vanno bene entrambi: ho ${availableMins} minuti disponibili`,
-          `Nessuna delle due: serve comunque un taxi`
-        ].filter(item => item !== correctLabel);
+        const formatTimingNote = (duration, arrivalStr) => {
+          const margin = availableMins - duration;
+          if (margin > 0) return `arrivi alle ${arrivalStr}, con ${margin} min di anticipo`;
+          if (margin === 0) return `arrivi alle ${arrivalStr} esatte, entro l'orario limite`;
+          return `arrivi alle ${arrivalStr}, con ${Math.abs(margin)} min di ritardo`;
+        };
+
+        let correctLabel = '';
+        let explain = '';
+
+        if (walkOnTime && busOnTime) {
+          correctLabel = `Vanno bene entrambi: entro ${availableMins} min arrivi puntuale con tutti e due`;
+          explain = `Hai ${availableMins} minuti prima delle ${deadlineStr}: a piedi (${walkMins} min, ${formatTimingNote(walkMins, walkArrivalStr)}) e col bus (${busWait} + ${busMins} = ${totalBus} min, ${formatTimingNote(totalBus, busArrivalStr)}) arrivi senza ritardo!`;
+        } else if (busOnTime && !walkOnTime) {
+          correctLabel = `Prendere il bus (${totalBus} min tot): arrivi in tempo`;
+          explain = `Hai ${availableMins} minuti fino alle ${deadlineStr}. Col bus ci metti ${busWait} + ${busMins} = ${totalBus} min (${formatTimingNote(totalBus, busArrivalStr)}), mentre a piedi servono ${walkMins} min (${formatTimingNote(walkMins, walkArrivalStr)}).`;
+        } else {
+          correctLabel = `Andare a piedi (${walkMins} min): arrivi in tempo`;
+          explain = `Hai ${availableMins} minuti fino alle ${deadlineStr}. A piedi ci metti ${walkMins} min (${formatTimingNote(walkMins, walkArrivalStr)}), mentre col bus servono ${busWait} + ${busMins} = ${totalBus} min (${formatTimingNote(totalBus, busArrivalStr)}).`;
+        }
+
+        const candidateOptions = [
+          `Andare a piedi (${walkMins} min): arrivi in tempo`,
+          `Prendere il bus (${totalBus} min tot): arrivi in tempo`,
+          `Vanno bene entrambi: entro ${availableMins} min arrivi puntuale con tutti e due`,
+          `Nessuno dei due: sia a piedi (${walkMins} min) sia col bus (${totalBus} min) arrivi tardi`
+        ];
+
+        const distractors = candidateOptions.filter(label => label !== correctLabel);
 
         const options = shuffleArray([
           { label: correctLabel, isCorrect: true },
-          ...rawDistractors.slice(0, 3).map(d => ({ label: d, isCorrect: false }))
+          ...distractors.slice(0, 3).map(d => ({ label: d, isCorrect: false }))
         ]);
 
         return {
+          mechanic,
           badge: 'Sfida 3 • Confronto opzioni',
           title: place.title,
           story: `Sono le ${nowStr} e sei già pronto sulla porta. Devi arrivare ${place.name} entro le ${deadlineStr}. Puoi andare a piedi (${walkMins} min) oppure prendere il bus (${busWait} min di attesa + ${busMins} min di corsa).`,
@@ -2668,14 +2987,14 @@
             { label: 'Ora attuale', value: nowStr, color: 'emerald' },
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
             { label: 'Opzione A: Piedi', value: `${walkMins} min`, color: 'amber' },
-            { label: 'Opzione B: Bus', value: `${busWait}+${busMins} min`, color: 'sky' }
+            { label: 'Opzione B: Bus', value: `${busWait}+${busMins} = ${totalBus} min`, color: 'sky' }
           ],
-          questionText: 'Qual è la scelta giusta rispetto alla scadenza?',
-          hint: `Calcola quanti minuti mancano alle ${deadlineStr} (sono ${availableMins} min) e confronta le due durate.`,
+          questionText: 'Qual è la scelta giusta per arrivare entro l\'orario limite?',
+          hint: `Dalle ${nowStr} alle ${deadlineStr} hai ${availableMins} minuti disponibili: ogni opzione da ${availableMins} minuti o meno ti fa arrivare in tempo.`,
           options,
-          explanationOk: `Scelta intelligente! ${explain}`,
-          explanationKo: `Confrontando i minuti disponibili (${availableMins} min fino alle ${deadlineStr}): ${explain}`,
-          formula: `Tempo disponibile: ${availableMins} min (dalle ${nowStr} alle ${deadlineStr})`
+          explanationOk: `Scelta giusta! ${explain}`,
+          explanationKo: `Hai ${availableMins} minuti disponibili (dalle ${nowStr} alle ${deadlineStr}). ${explain}`,
+          formula: `Disponibili: ${availableMins} min • Piedi: ${walkMins} min • Bus: ${busWait} + ${busMins} = ${totalBus} min`
         };
       }
 
@@ -2687,6 +3006,7 @@
         const correctStart = deadlineMins - totalAll;
 
         return {
+          mechanic,
           badge: 'Sfida 4 • Somma delle tappe',
           title: place.title,
           story: `Devi arrivare ${place.name} alle ${deadlineStr}. Prima però devi prepararti (${prep} min), fare la prima tappa fino alla fermata (${leg1} min) e poi la seconda tappa fino a destinazione (${leg2} min).`,
@@ -2713,6 +3033,7 @@
         const totalTravel = baseTravel + extraDelay;
         const correctLeave = deadlineMins - totalTravel;
         return {
+          mechanic: 'sudden_change',
           badge: 'Sfida 5 • Cambio di programma',
           title: `${place.title} (Imprevisto)`,
           story: `Dovevi essere ${place.name} alle ${deadlineStr} con un tragitto normale di ${baseTravel} minuti. Però c'è un lavoro stradale che aggiunge ${extraDelay} minuti al percorso!`,
@@ -2734,6 +3055,7 @@
         const newDeadlineStr = minutesToHHMM(newDeadlineMins);
         const correctLeave = newDeadlineMins - baseTravel;
         return {
+          mechanic: 'sudden_change',
           badge: 'Sfida 5 • Cambio di programma',
           title: `${place.title} (Anticipo)`,
           story: `L'appuntamento ${place.name} delle ${deadlineStr} è stato anticipato di ${extraDelay} minuti (quindi alle ${newDeadlineStr}). Il tuo tragitto resta di ${baseTravel} minuti.`,
@@ -2937,7 +3259,14 @@
       }
     }
 
-    // Salva stato anche quando l'utente cambia scheda/app (es. verso Mappe)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeContextualHelp();
+        closeEditActivityModal();
+        closePrepBuilderModal();
+      }
+    });
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         saveWizardSessionState();
