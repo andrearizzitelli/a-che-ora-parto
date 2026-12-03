@@ -160,7 +160,7 @@
       </div>
 
       <!-- =============================================================== -->
-      <!-- FASE 1: APPUNTAMENTO ABITUALE O NUOVO ORARIO / DESTINAZIONE     -->
+      <!-- FASE 1: IMPOSTA ORA IN ALTO + APPUNTAMENTI ABITUALI SOTTO       -->
       <!-- =============================================================== -->
       <div id="real-phase-1" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
         <!-- Illustrazione SVG Pulita in Testata + Aiuto Contestuale -->
@@ -179,7 +179,7 @@
               </button>
             </div>
             <h2 class="text-base font-extrabold text-slate-900">Dove e a che ora vai?</h2>
-            <p class="text-xs text-slate-600">Scegli un posto abituale oppure imposta un nuovo orario.</p>
+            <p class="text-xs text-slate-600">Imposta l'orario di arrivo oppure scegli un posto abituale.</p>
           </div>
           <!-- Scena SVG: Segnaposto destinazione e quadrante orario -->
           <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
@@ -192,29 +192,15 @@
           </svg>
         </div>
 
-        <!-- Sezione 1A: Appuntamenti abituali con un tocco + eliminazione discreta -->
-        <div class="space-y-2.5">
+        <!-- Sezione 1A (IN ALTO): Imposta Ora e Nome Destinazione (facoltativo) -->
+        <div class="space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
-              Appuntamenti abituali
+              <i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i>
+              Imposta ora
             </span>
-            <span class="text-[11px] text-slate-400">Tocca per caricare</span>
           </div>
 
-          <div id="presets-container" class="grid grid-cols-1 gap-2">
-            <!-- Popolato dinamicamente da JS -->
-          </div>
-        </div>
-
-        <div class="relative flex py-1 items-center">
-          <div class="grow border-t border-slate-200"></div>
-          <span class="shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">oppure imposta ora</span>
-          <div class="grow border-t border-slate-200"></div>
-        </div>
-
-        <!-- Sezione 1B: Nuovo Orario e Nome Destinazione (facoltativo) -->
-        <div class="space-y-4">
           <div>
             <label for="real-destination-name" class="block text-xs font-bold text-slate-700 mb-1.5">
               Nome destinazione o appuntamento <span class="text-slate-400 font-normal">(facoltativo)</span>
@@ -236,6 +222,27 @@
               id="real-target-time"
               class="w-full text-3xl font-extrabold text-center bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl py-3.5 px-4 outline-none transition text-slate-900"
             />
+          </div>
+        </div>
+
+        <div class="relative flex py-1 items-center">
+          <div class="grow border-t border-slate-200"></div>
+          <span class="shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">oppure scegli un appuntamento abituale</span>
+          <div class="grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Sezione 1B (SOTTO): Appuntamenti abituali con un tocco + eliminazione discreta -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
+              Appuntamenti abituali
+            </span>
+            <span class="text-[11px] text-slate-400">Tocca per caricare</span>
+          </div>
+
+          <div id="presets-container" class="grid grid-cols-1 gap-2">
+            <!-- Popolato dinamicamente da JS -->
           </div>
         </div>
 
@@ -297,15 +304,18 @@
           <span id="real-prep-val" class="text-lg font-extrabold text-amber-900 bg-amber-200/80 px-3 py-0.5 rounded-lg">15 min</span>
         </div>
 
-        <!-- Selettore Doppia Modalità: Minuti diretti oppure Lista attività -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button id="btn-prep-mode-direct" type="button" onclick="setPrepMode('direct')" class="py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs">
-            Imposta minuti diretti
-          </button>
-          <button id="btn-prep-mode-activities" type="button" onclick="openPrepBuilderModal()" class="py-2 px-3 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5">
-            <i data-lucide="list-checks" class="w-4 h-4 text-amber-600"></i>
-            <span>Componi attività</span>
-          </button>
+        <!-- Selettore Doppia Modalità: "Imposta" + [totale minuti] [in base alle attività] -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-700 shrink-0">Imposta</span>
+          <div class="flex-1 grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="btn-prep-mode-direct" type="button" onclick="setPrepMode('direct')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs">
+              totale minuti
+            </button>
+            <button id="btn-prep-mode-activities" type="button" onclick="openPrepBuilderModal()" class="py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5">
+              <i data-lucide="list-checks" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span>in base alle attività</span>
+            </button>
+          </div>
         </div>
 
         <!-- Vista 2A: Impostazione Diretta -->
@@ -328,11 +338,12 @@
               oninput="setRealPrep(parseInt(this.value, 10))"
               class="w-full accent-amber-600 h-2.5 bg-amber-200 rounded-lg cursor-pointer"
             />
-            <div class="flex justify-between text-[11px] font-medium text-slate-500 mt-1.5">
-              <span>5 min</span>
-              <span>45 min</span>
-              <span>90 min</span>
-              <span>120 min</span>
+            <!-- Etichette allineate esattamente alle proporzioni lineari dello slider (5 -> 120) -->
+            <div class="relative h-4 text-[11px] font-medium text-slate-500 mt-1.5">
+              <span class="absolute left-0">5 min</span>
+              <span class="absolute -translate-x-1/2" style="left: 34.78%;">45 min</span>
+              <span class="absolute -translate-x-1/2" style="left: 73.91%;">90 min</span>
+              <span class="absolute right-0">120 min</span>
             </div>
           </div>
         </div>
@@ -433,11 +444,12 @@
               oninput="setRealTravel(parseInt(this.value, 10))"
               class="w-full accent-rose-600 h-2.5 bg-rose-200 rounded-lg cursor-pointer"
             />
-            <div class="flex justify-between text-[11px] font-medium text-rose-800/70 mt-1">
-              <span>5 min</span>
-              <span>30 min</span>
-              <span>60 min</span>
-              <span>120 min</span>
+            <!-- Etichette allineate esattamente alle proporzioni lineari dello slider (5 -> 120) -->
+            <div class="relative h-4 text-[11px] font-medium text-rose-800/75 mt-1">
+              <span class="absolute left-0">5 min</span>
+              <span class="absolute -translate-x-1/2" style="left: 34.78%;">45 min</span>
+              <span class="absolute -translate-x-1/2" style="left: 73.91%;">90 min</span>
+              <span class="absolute right-0">120 min</span>
             </div>
           </div>
         </div>
@@ -551,12 +563,12 @@
               Vuoi salvarlo tra gli appuntamenti abituali?
             </span>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <input
               type="text"
               id="habitual-save-name"
               placeholder="Nome (es. Lavoro, Palestra)"
-              class="flex-1 bg-white border border-indigo-200 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
+              class="flex-1 min-w-[150px] bg-white border border-indigo-200 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
             />
             <button
               type="button"
@@ -565,6 +577,14 @@
               class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shrink-0 transition active:scale-95"
             >
               Salva abituale
+            </button>
+            <button
+              type="button"
+              id="btn-save-new-habitual-phase4"
+              onclick="saveAsNewHabitualFromSummary()"
+              class="hidden bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 font-bold text-xs px-3 py-2 rounded-xl shrink-0 transition active:scale-95"
+            >
+              Salva come nuovo
             </button>
           </div>
         </div>
@@ -760,7 +780,7 @@
             <span id="btn-alarm-label">Attiva avviso sonoro per preparazione e uscita</span>
           </button>
 
-          <!-- Navigazione Fase 5: Indietro al Riepilogo / Ricomincia -->
+          <!-- Navigazione Fase 5: Indietro al Riepilogo / Nuovo Appuntamento -->
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <button
               type="button"
@@ -772,10 +792,10 @@
             </button>
             <button
               type="button"
-              onclick="goToRealPhase(1)"
+              onclick="startNewAppointment()"
               class="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition active:scale-98"
             >
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
               <span>Nuovo appuntamento</span>
             </button>
           </div>
@@ -1447,8 +1467,8 @@
           badge: 'Passo 1 di 5 • Orario e luogo',
           title: 'Come compilare questa schermata',
           items: [
-            '<strong>Se è un posto dove vai spesso:</strong> tocca uno degli <em>Appuntamenti abituali</em> in alto. Caricherà subito orario e tempi salvati.',
-            '<strong>Se è un appuntamento nuovo:</strong> scrivi il nome (facoltativo) e imposta l\'<strong>orario esatto in cui devi arrivare</strong> nel riquadro grande.',
+            '<strong>Se è un appuntamento nuovo:</strong> scrivi il nome (facoltativo) e imposta l\'<strong>orario esatto in cui devi arrivare</strong> nel riquadro in alto.',
+            '<strong>Se è un posto dove vai spesso:</strong> tocca uno degli <em>Appuntamenti abituali</em> in basso. Caricherà subito orario e tempi salvati.',
             '<strong>Come andare avanti:</strong> tocca il pulsante blu <em>"Continua: Preparazione"</em> in basso.'
           ]
         };
@@ -1459,8 +1479,8 @@
           badge: 'Passo 2 di 5 • Preparazione',
           title: 'Quanto tempo ti serve prima di uscire',
           items: [
-            '<strong>Scelta rapida:</strong> tocca un pulsante (10m, 15m, 30m...) oppure sposta il cursore per scegliere i minuti totali che ti servono per prepararti.',
-            '<strong>Se preferisci andare passo-passo:</strong> tocca <em>"Componi attività"</em> per spuntare le singole azioni (bagno, denti, vestirsi) e sommare i minuti in automatico.',
+            '<strong>Imposta totale minuti:</strong> tocca un pulsante (10m, 15m, 30m...) oppure sposta il cursore per scegliere i minuti totali che ti servono per prepararti.',
+            '<strong>Imposta in base alle attività:</strong> tocca il pulsante accanto per spuntare le singole azioni (bagno, denti, vestirsi) e sommare i minuti in automatico.',
             '<strong>Come andare avanti:</strong> tocca <em>"Continua: Tragitto"</em> in basso a destra.'
           ]
         };
@@ -1676,10 +1696,16 @@
       }
 
       const savedActs = localStorage.getItem('ok_tempo_activities');
-      if (savedActs) realState.activities = JSON.parse(savedActs);
+      if (savedActs) {
+        const parsedActs = JSON.parse(savedActs);
+        if (Array.isArray(parsedActs)) realState.activities = parsedActs;
+      }
 
       const savedRoutines = localStorage.getItem('ok_tempo_routines');
-      if (savedRoutines) realState.routines = JSON.parse(savedRoutines);
+      if (savedRoutines) {
+        const parsedRoutines = JSON.parse(savedRoutines);
+        if (Array.isArray(parsedRoutines)) realState.routines = parsedRoutines;
+      }
     } catch (e) {}
 
     function saveWizardSessionState() {
@@ -1707,7 +1733,9 @@
         if (data && data.savedAt && (Date.now() - data.savedAt) < 6 * 3600 * 1000) {
           realState.currentPhase = Math.min(5, Math.max(1, data.currentPhase || 1));
           realState.destinationName = data.destinationName || '';
-          realState.loadedPresetIndex = typeof data.loadedPresetIndex === 'number' ? data.loadedPresetIndex : null;
+          realState.loadedPresetIndex = (typeof data.loadedPresetIndex === 'number' && realState.presets[data.loadedPresetIndex])
+            ? data.loadedPresetIndex
+            : null;
           realState.targetTime = data.targetTime || realState.targetTime;
           realState.prepMode = data.prepMode || 'direct';
           realState.prepMinutes = typeof data.prepMinutes === 'number' ? data.prepMinutes : 15;
@@ -1732,6 +1760,45 @@
       4: 'Fase 4 di 5 • Riepilogo e salvataggio',
       5: 'Fase 5 di 5 • Partenza e orologio'
     };
+
+    function getDefaultTargetTime() {
+      const now = new Date();
+      const futureMins = now.getHours() * 60 + now.getMinutes() + 75;
+      const roundedMins = Math.ceil(futureMins / 15) * 15;
+      return minutesToHHMM(roundedMins);
+    }
+
+    // Azzera lo stato dell'appuntamento corrente quando si clicca su "Nuovo appuntamento"
+    function startNewAppointment() {
+      realState.loadedPresetIndex = null;
+      realState.destinationName = '';
+      realState.targetTime = getDefaultTargetTime();
+      realState.prepMode = 'direct';
+      realState.prepMinutes = 15;
+      realState.travelMinutes = 20;
+      realState.notifiedPrep = false;
+      realState.notifiedLeave = false;
+
+      if (realState.monitorActive) {
+        realState.monitorActive = false;
+        const btn = document.getElementById('btn-toggle-alarm');
+        const label = document.getElementById('btn-alarm-label');
+        if (btn) btn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition bg-indigo-600 hover:bg-indigo-700 text-white';
+        if (label) label.textContent = 'Attiva avviso sonoro per preparazione e uscita';
+      }
+
+      const destInput = document.getElementById('real-destination-name');
+      const timeInput = document.getElementById('real-target-time');
+      if (destInput) destInput.value = '';
+      if (timeInput) timeInput.value = realState.targetTime;
+
+      setPrepMode('direct');
+      updateButtonStyles();
+      renderPresets();
+      recalculateRealMode();
+      goToRealPhase(1, true);
+      showToast('Nuovo appuntamento pronto da impostare');
+    }
 
     function goToRealPhase(phaseNum, playSound = true) {
       const targetPhase = Math.min(5, Math.max(1, phaseNum));
@@ -1786,10 +1853,7 @@
     }
 
     function initRealMode() {
-      const now = new Date();
-      const futureMins = now.getHours() * 60 + now.getMinutes() + 75;
-      const roundedMins = Math.ceil(futureMins / 15) * 15;
-      realState.targetTime = minutesToHHMM(roundedMins);
+      realState.targetTime = getDefaultTargetTime();
 
       const restored = restoreWizardSessionState();
 
@@ -1941,13 +2005,13 @@
       const panelSummary = document.getElementById('prep-activities-summary');
 
       if (mode === 'direct') {
-        btnDirect.className = 'py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs';
-        btnAct.className = 'py-2 px-3 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5';
+        btnDirect.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs';
+        btnAct.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5';
         panelDirect.classList.remove('hidden');
         panelSummary.classList.add('hidden');
       } else {
-        btnAct.className = 'py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5';
-        btnDirect.className = 'py-2 px-3 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70';
+        btnAct.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5';
+        btnDirect.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70';
         panelDirect.classList.add('hidden');
         panelSummary.classList.remove('hidden');
         renderSelectedActivityChips();
@@ -2061,6 +2125,7 @@
       const nameInput = document.getElementById('habitual-save-name');
       const titleEl = document.getElementById('save-habitual-title');
       const btnEl = document.getElementById('btn-save-habitual-phase4');
+      const btnNewEl = document.getElementById('btn-save-new-habitual-phase4');
 
       if (
         typeof realState.loadedPresetIndex === 'number' &&
@@ -2068,13 +2133,20 @@
       ) {
         const existing = realState.presets[realState.loadedPresetIndex];
         nameInput.value = (realState.destinationName || '').trim() || existing.name;
-        titleEl.textContent = `Aggiorna l'appuntamento abituale "${existing.name}":`;
+        titleEl.textContent = `Aggiorna "${existing.name}" oppure salvalo come nuovo:`;
         btnEl.textContent = 'Aggiorna abituale';
+        if (btnNewEl) btnNewEl.classList.remove('hidden');
       } else {
         nameInput.value = (realState.destinationName || '').trim();
         titleEl.textContent = 'Salva nei tuoi appuntamenti abituali:';
         btnEl.textContent = 'Salva abituale';
+        if (btnNewEl) btnNewEl.classList.add('hidden');
       }
+    }
+
+    function saveAsNewHabitualFromSummary() {
+      realState.loadedPresetIndex = null;
+      saveOrUpdateHabitualFromSummary();
     }
 
     function saveOrUpdateHabitualFromSummary() {
@@ -2104,6 +2176,7 @@
         realState.presets[realState.loadedPresetIndex] = presetObj;
         persistPresets();
         renderPresets();
+        populatePhase4Summary();
         saveWizardSessionState();
         playGentleChime('success');
         showToast(`"${finalName}" aggiornato!`);
@@ -2228,6 +2301,13 @@
       closeEditActivityModal();
       renderPrepBuilderUI();
       if (realState.prepMode === 'activities') {
+        const total = realState.activities.filter(a => a.checked).reduce((acc, a) => acc + a.mins, 0);
+        if (total > 0) {
+          realState.prepMinutes = Math.max(5, Math.min(180, total));
+          updateButtonStyles();
+          recalculateRealMode();
+          saveWizardSessionState();
+        }
         renderSelectedActivityChips();
         renderStep2ActivitiesSequence();
       }
@@ -2251,6 +2331,13 @@
       persistPrepData();
       renderPrepBuilderUI();
       if (realState.prepMode === 'activities') {
+        const total = realState.activities.filter(a => a.checked).reduce((acc, a) => acc + a.mins, 0);
+        if (total > 0) {
+          realState.prepMinutes = Math.max(5, Math.min(180, total));
+          updateButtonStyles();
+          recalculateRealMode();
+          saveWizardSessionState();
+        }
         renderSelectedActivityChips();
         renderStep2ActivitiesSequence();
       }
