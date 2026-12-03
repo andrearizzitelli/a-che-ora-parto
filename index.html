@@ -141,7 +141,7 @@
     <!-- ================================================================= -->
     <section id="view-reale" class="space-y-4">
 
-      <!-- Barra Progresso Fasi (Pulita, leggera, 1 scelta principale per volta) -->
+      <!-- Barra Progresso Fasi -->
       <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200 space-y-2">
         <div class="flex items-center justify-between text-xs font-bold text-slate-600">
           <span id="wizard-phase-label" class="text-indigo-700">Fase 1 di 5 • Orario e luogo</span>
@@ -150,7 +150,7 @@
           </span>
         </div>
         <!-- Indicatori visivi dei 5 step -->
-        <div class="grid grid-cols-5 gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+        <div id="wizard-progressbar" class="grid grid-cols-5 gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
           <div id="prog-bar-1" class="h-2 rounded-full bg-indigo-600 transition-all"></div>
           <div id="prog-bar-2" class="h-2 rounded-full bg-slate-200 transition-all"></div>
           <div id="prog-bar-3" class="h-2 rounded-full bg-slate-200 transition-all"></div>
@@ -442,7 +442,7 @@
           </div>
         </div>
 
-        <!-- Pulsante Apri Mappe (Google Maps / Apple Mappe su iOS) con salvataggio stato -->
+        <!-- Pulsante Apri Mappe -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-start gap-2.5">
             <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
@@ -543,7 +543,7 @@
           </div>
         </div>
 
-        <!-- Salvataggio o Aggiornamento come Appuntamento Abituale (solo qui in Fase 4) -->
+        <!-- Salvataggio o Aggiornamento come Appuntamento Abituale -->
         <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3">
           <div class="flex items-center gap-2">
             <i data-lucide="bookmark-plus" class="w-4 h-4 text-indigo-600 shrink-0"></i>
@@ -591,13 +591,13 @@
       </div>
 
       <!-- =============================================================== -->
-      <!-- FASE 5: RISULTATO E OROLOGIO ANALOGICO (SENZA TEMPO EXTRA)      -->
+      <!-- FASE 5: RISULTATO E OROLOGIO ANALOGICO                          -->
       <!-- =============================================================== -->
       <div id="real-phase-5" class="hidden space-y-4 step-fade-in">
 
         <!-- Card Principale Risultato + Orologio Analogico -->
         <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-indigo-100 space-y-5">
-          <!-- Testata con Illustrazione SVG Pulita, Aiuto Contestuale e Stato -->
+          <!-- Testata con Aiuto Contestuale e Stato -->
           <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
@@ -648,7 +648,7 @@
             </div>
           </div>
 
-          <!-- Barra Semaforo Orizzontale (Solo Tempo Libero, Preparazione e Tragitto) -->
+          <!-- Barra Semaforo Orizzontale -->
           <div class="space-y-1.5">
             <div class="h-7 w-full rounded-xl overflow-hidden flex shadow-inner bg-slate-100 border border-slate-200">
               <div id="bar-free" class="timeline-segment bg-emerald-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 45%;">
@@ -675,7 +675,6 @@
                 <p class="text-[11px] text-slate-500">Visualizza lo scorrere delle fasi</p>
               </div>
 
-              <!-- Pulsante ben accessibile per silenziare/attivare il tic-tac (sensibilità sensoriale) -->
               <button
                 type="button"
                 id="btn-toggle-ticktock"
@@ -796,7 +795,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="gym-level-badge" class="text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg">
-              Sfida Dinamica
+              Quiz d'allenamento
             </span>
             <button
               type="button"
@@ -870,7 +869,7 @@
         <div id="gym-consequence-box" class="bg-white/85 rounded-xl p-3 text-xs font-medium border"></div>
 
         <button onclick="nextGymScenario()" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center justify-center gap-2">
-          <span>Nuova sfida casuale</span>
+          <span>Nuovo quiz casuale</span>
           <i data-lucide="shuffle" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1148,6 +1147,7 @@
     function hhmmToMinutes(hhmm) {
       if (!hhmm || !hhmm.includes(':')) return 0;
       const [h, m] = hhmm.split(':').map(Number);
+      if (isNaN(h) || isNaN(m)) return 0;
       return h * 60 + m;
     }
 
@@ -1202,7 +1202,6 @@
         if (!ctx) return;
         const now = ctx.currentTime;
 
-        // Scatto meccanico breve (tic più acuto, tac più grave)
         const osc = ctx.createOscillator();
         const overtone = ctx.createOscillator();
         const filter = ctx.createBiquadFilter();
@@ -1246,94 +1245,94 @@
     }
 
     function canPlayClockTickTock() {
-  const viewReale = document.getElementById('view-reale');
-  const isRealeVisible = viewReale && !viewReale.classList.contains('hidden');
-  return Boolean(
-    soundManager.enabled &&
-    soundManager.tickTockEnabled &&
-    isRealeVisible &&
-    realState.currentPhase === 5 &&
-    simState.isPlaying &&
-    simState.currentSimMins < simState.targetMins
-  );
-}
-
-function syncClockTickTock() {
-  if (canPlayClockTickTock()) {
-    if (!soundManager.tickIntervalId) {
-      soundManager.tickPhase = 0;
-      playSoftTick(false);
-      soundManager.tickIntervalId = setInterval(() => {
-        if (!canPlayClockTickTock()) {
-          stopClockTickTock();
-          return;
-        }
-        soundManager.tickPhase = (soundManager.tickPhase + 1) % 2;
-        playSoftTick(soundManager.tickPhase === 1);
-      }, 950);
+      const viewReale = document.getElementById('view-reale');
+      const isRealeVisible = viewReale && !viewReale.classList.contains('hidden');
+      return Boolean(
+        soundManager.enabled &&
+        soundManager.tickTockEnabled &&
+        isRealeVisible &&
+        realState.currentPhase === 5 &&
+        simState.isPlaying &&
+        simState.currentSimMins < simState.targetMins
+      );
     }
-  } else {
-    stopClockTickTock();
-  }
-}
 
-function startClockTickTock() {
-  stopClockTickTock();
-  syncClockTickTock();
-}
+    function syncClockTickTock() {
+      if (canPlayClockTickTock()) {
+        if (!soundManager.tickIntervalId) {
+          soundManager.tickPhase = 0;
+          playSoftTick(false);
+          soundManager.tickIntervalId = setInterval(() => {
+            if (!canPlayClockTickTock()) {
+              stopClockTickTock();
+              return;
+            }
+            soundManager.tickPhase = (soundManager.tickPhase + 1) % 2;
+            playSoftTick(soundManager.tickPhase === 1);
+          }, 950);
+        }
+      } else {
+        stopClockTickTock();
+      }
+    }
 
-function stopClockTickTock() {
-  if (soundManager.tickIntervalId) {
-    clearInterval(soundManager.tickIntervalId);
-    soundManager.tickIntervalId = null;
-  }
-}
+    function startClockTickTock() {
+      stopClockTickTock();
+      syncClockTickTock();
+    }
 
-function updateTickTockUI() {
-  const btn = document.getElementById('btn-toggle-ticktock');
-  const icon = document.getElementById('ticktock-icon');
-  const label = document.getElementById('ticktock-label');
-  if (!btn || !icon || !label) return;
+    function stopClockTickTock() {
+      if (soundManager.tickIntervalId) {
+        clearInterval(soundManager.tickIntervalId);
+        soundManager.tickIntervalId = null;
+      }
+    }
 
-  const isMuted = !soundManager.tickTockEnabled || !soundManager.enabled;
-  btn.setAttribute('aria-pressed', String(!isMuted));
+    function updateTickTockUI() {
+      const btn = document.getElementById('btn-toggle-ticktock');
+      const icon = document.getElementById('ticktock-icon');
+      const label = document.getElementById('ticktock-label');
+      if (!btn || !icon || !label) return;
 
-  if (!isMuted) {
-    btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-50 border-indigo-300 text-indigo-900 hover:bg-indigo-100 active:scale-95 shrink-0';
-    icon.setAttribute('data-lucide', 'volume-2');
-    icon.className = 'w-4 h-4 text-indigo-600';
-    label.textContent = 'Tic-tac attivo';
-  } else {
-    btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100 active:scale-95 shrink-0';
-    icon.setAttribute('data-lucide', 'volume-x');
-    icon.className = 'w-4 h-4 text-rose-600';
-    label.textContent = 'Tic-tac muto';
-  }
+      const isMuted = !soundManager.tickTockEnabled || !soundManager.enabled;
+      btn.setAttribute('aria-pressed', String(!isMuted));
 
-  if (window.lucide && typeof window.lucide.createIcons === 'function') {
-    window.lucide.createIcons();
-  }
-}
+      if (!isMuted) {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-50 border-indigo-300 text-indigo-900 hover:bg-indigo-100 active:scale-95 shrink-0';
+        icon.setAttribute('data-lucide', 'volume-2');
+        icon.className = 'w-4 h-4 text-indigo-600';
+        label.textContent = 'Tic-tac attivo';
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100 active:scale-95 shrink-0';
+        icon.setAttribute('data-lucide', 'volume-x');
+        icon.className = 'w-4 h-4 text-rose-600';
+        label.textContent = 'Tic-tac muto';
+      }
 
-function toggleTickTockSound() {
-  soundManager.tickTockEnabled = !soundManager.tickTockEnabled;
-  if (soundManager.tickTockEnabled && !soundManager.enabled) {
-    soundManager.enabled = true;
-    updateSoundToggleUI();
-  }
-  try {
-    localStorage.setItem('ok_tempo_ticktock_enabled', String(soundManager.tickTockEnabled));
-  } catch (e) {}
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
 
-  updateTickTockUI();
-  syncClockTickTock();
+    function toggleTickTockSound() {
+      soundManager.tickTockEnabled = !soundManager.tickTockEnabled;
+      if (soundManager.tickTockEnabled && !soundManager.enabled) {
+        soundManager.enabled = true;
+        updateSoundToggleUI();
+      }
+      try {
+        localStorage.setItem('ok_tempo_ticktock_enabled', String(soundManager.tickTockEnabled));
+      } catch (e) {}
 
-  if (soundManager.tickTockEnabled) {
-    showToast('Tic-tac attivato (suona solo quando l\'orologio si muove)');
-  } else {
-    showToast('Tic-tac silenziato');
-  }
-}
+      updateTickTockUI();
+      syncClockTickTock();
+
+      if (soundManager.tickTockEnabled) {
+        showToast('Tic-tac attivato (suona solo quando l\'orologio si muove)');
+      } else {
+        showToast('Tic-tac silenziato');
+      }
+    }
 
     function playGentleChime(type = 'pop') {
       if (!soundManager.enabled) return;
@@ -1360,14 +1359,12 @@ function toggleTickTockSound() {
             break;
 
           case 'prep_start':
-            // Segnale netto e deciso: inizia la fase di preparazione
             scheduleSoftNote(ctx, 587.33, 0.00, 0.18, 0.12, 'triangle');
             scheduleSoftNote(ctx, 587.33, 0.14, 0.18, 0.12, 'triangle');
             scheduleSoftNote(ctx, 880.00, 0.28, 0.36, 0.13, 'sawtooth');
             break;
 
           case 'leave_now':
-            // Segnale molto marcato: è il momento di uscire / scendere di casa
             scheduleSoftNote(ctx, 783.99, 0.00, 0.16, 0.14, 'sawtooth');
             scheduleSoftNote(ctx, 1046.50, 0.15, 0.16, 0.14, 'sawtooth');
             scheduleSoftNote(ctx, 1046.50, 0.32, 0.20, 0.15, 'triangle');
@@ -1430,11 +1427,13 @@ function toggleTickTockSound() {
       }
     }
 
+    let toastTimeoutId = null;
     function showToast(msg) {
       const box = document.getElementById('toast-box');
       document.getElementById('toast-message').textContent = msg;
       box.classList.remove('-translate-y-32', 'opacity-0');
-      setTimeout(() => {
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
         box.classList.add('-translate-y-32', 'opacity-0');
       }, 3400);
     }
@@ -1524,8 +1523,20 @@ function toggleTickTockSound() {
             badge: 'Allenamento • Calcolo a ritroso',
             title: 'Come risolvere questa prova',
             items: [
-              '<strong>1. Leggi i riquadri colorati:</strong> guarda l\'<em>Orario limite</em> in cui devi arrivare, i minuti di <em>Tragitto</em> e i minuti <em>Extra imprevisti</em>.',
-              '<strong>2. Torna indietro nel tempo:</strong> somma i minuti di tragitto + extra e sottraili dall\'orario limite.',
+              '<strong>1. Leggi i riquadri colorati:</strong> guarda l\'<em>Orario limite</em> in cui devi arrivare e i minuti di <em>Tempo tragitto</em>.',
+              '<strong>2. Torna indietro nel tempo:</strong> sottrai i minuti di tragitto dall\'orario limite per trovare l\'ora esatta in cui uscire di casa.',
+              '<strong>3. Scegli e verifica:</strong> tocca l\'orario giusto tra i 4 pulsanti e premi <em>"Verifica la mia scelta"</em>.'
+            ]
+          };
+        }
+
+        if (mech === 'backward_prep') {
+          return {
+            badge: 'Allenamento • Calcolo a ritroso completo',
+            title: 'Come risolvere questa prova',
+            items: [
+              '<strong>1. Somma preparazione e tragitto:</strong> metti insieme i minuti che ti servono per prepararti e i minuti di viaggio.',
+              '<strong>2. Torna indietro dall\'orario limite:</strong> sottrai il totale dei minuti dall\'<em>Orario limite</em> per trovare a che ora devi iniziare a prepararti.',
               '<strong>3. Scegli e verifica:</strong> tocca l\'orario giusto tra i 4 pulsanti e premi <em>"Verifica la mia scelta"</em>.'
             ]
           };
@@ -1620,11 +1631,11 @@ function toggleTickTockSound() {
     const WIZARD_STATE_KEY = 'ok_tempo_wizard_session_v2';
 
     const realState = {
-      currentPhase: 1, // 1..5
+      currentPhase: 1,
       destinationName: '',
       loadedPresetIndex: null,
       targetTime: '16:00',
-      prepMode: 'direct', // 'direct' | 'activities'
+      prepMode: 'direct',
       prepMinutes: 15,
       travelMinutes: 20,
       monitorActive: false,
@@ -1743,6 +1754,11 @@ function toggleTickTockSound() {
         }
       }
 
+      const progressBar = document.getElementById('wizard-progressbar');
+      if (progressBar) {
+        progressBar.setAttribute('aria-valuenow', String(targetPhase));
+      }
+
       const labelEl = document.getElementById('wizard-phase-label');
       if (labelEl) labelEl.textContent = PHASE_LABELS[targetPhase];
 
@@ -1784,6 +1800,10 @@ function toggleTickTockSound() {
       destInput.value = realState.destinationName;
 
       timeInput.addEventListener('change', (e) => {
+        if (!e.target.value) {
+          e.target.value = realState.targetTime;
+          return;
+        }
         realState.targetTime = e.target.value;
         realState.notifiedPrep = false;
         realState.notifiedLeave = false;
@@ -1831,6 +1851,7 @@ function toggleTickTockSound() {
       setPrepMode('direct');
       updateButtonStyles();
       recalculateRealMode();
+      renderPresets();
       saveWizardSessionState();
       playGentleChime('success');
       showToast(`Caricato: ${p.name}`);
@@ -1987,7 +2008,8 @@ function toggleTickTockSound() {
     }
 
     function setRealPrep(mins) {
-      realState.prepMinutes = Math.min(120, Math.max(5, mins));
+      realState.prepMinutes = Math.min(180, Math.max(5, mins));
+      realState.notifiedPrep = false;
       updateButtonStyles();
       recalculateRealMode();
       saveWizardSessionState();
@@ -1997,6 +2019,8 @@ function toggleTickTockSound() {
     // --- Fase 3: Tragitto + Apertura Mappe con salvataggio stato ---
     function setRealTravel(mins) {
       realState.travelMinutes = Math.min(120, Math.max(5, mins));
+      realState.notifiedPrep = false;
+      realState.notifiedLeave = false;
       updateButtonStyles();
       recalculateRealMode();
       saveWizardSessionState();
@@ -2111,10 +2135,10 @@ function toggleTickTockSound() {
       document.getElementById('real-travel-val').textContent = `${realState.travelMinutes} min`;
 
       const prepSlider = document.getElementById('real-prep-slider');
-      if (prepSlider) prepSlider.value = realState.prepMinutes;
+      if (prepSlider) prepSlider.value = Math.min(120, realState.prepMinutes);
 
       const travelSlider = document.getElementById('real-travel-slider');
-      if (travelSlider) travelSlider.value = realState.travelMinutes;
+      if (travelSlider) travelSlider.value = Math.min(120, realState.travelMinutes);
 
       document.querySelectorAll('.prep-btn').forEach(btn => {
         const val = parseInt(btn.dataset.val, 10);
@@ -2467,7 +2491,12 @@ function toggleTickTockSound() {
 
     function applyPrepBuilderTotal() {
       const total = realState.activities.filter(a => a.checked).reduce((acc, a) => acc + a.mins, 0);
+      if (total === 0) {
+        showToast('Seleziona almeno un\'attività per usare il tempo');
+        return;
+      }
       realState.prepMinutes = Math.max(5, Math.min(180, total));
+      realState.notifiedPrep = false;
       setPrepMode('activities');
       updateButtonStyles();
       recalculateRealMode();
@@ -2476,7 +2505,7 @@ function toggleTickTockSound() {
       playGentleChime('success');
     }
 
-    // --- Calcolo Principale (SENZA tempo extra fisso per gli imprevisti) ---
+    // --- Calcolo Principale ---
     function getPlanTimestamps() {
       const now = new Date();
       const currentMins = now.getHours() * 60 + now.getMinutes();
@@ -2577,6 +2606,8 @@ function toggleTickTockSound() {
       const label = document.getElementById('btn-alarm-label');
 
       if (realState.monitorActive) {
+        realState.notifiedPrep = false;
+        realState.notifiedLeave = false;
         playGentleChime('alert');
         btn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition bg-emerald-600 hover:bg-emerald-700 text-white';
         label.textContent = 'Avviso sonoro ATTIVO (ti avviso io!)';
@@ -2818,14 +2849,14 @@ function toggleTickTockSound() {
     }
 
     // =========================================================================
-    // 5. GENERATORE DINAMICO "ALLENATI CON LE PROVE" (5 MECCANICHE CASUALI)
+    // 5. GENERATORE DINAMICO "QUIZ D'ALLENAMENTO" (6 MECCANICHE CASUALI)
     // =========================================================================
     const trainingPlaces = [
       { id: 'fermata', name: 'alla fermata del bus', title: 'Fermata del Bus', context: 'Il bus passa' },
       { id: 'stazione', name: 'in stazione', title: 'Treno in Stazione', context: 'Il treno parte' },
       { id: 'pub', name: 'al pub', title: 'Uscita al pub con gli amici', context: 'L\'appuntamento è' },
       { id: 'pizzeria', name: 'in pizzeria', title: 'In pizzeria con gli amici', context: 'Hanno prenotato' },
-      { id: 'bar', name: 'al bar', title: 'Caffé con un amico', context: 'L\'appuntamento è' },
+      { id: 'bar', name: 'al bar', title: 'Caffè con un amico', context: 'L\'appuntamento è' },
       { id: 'uscita', name: 'in centro', title: 'Giro con gli amici', context: 'Ci si vede' },
       { id: 'associazione', name: 'all\'associazione', title: 'Attività all\'associazione', context: "L'attività inizia" },
       { id: 'palestra', name: 'in palestra', title: 'Allenamento in Palestra', context: 'La lezione inizia' },
@@ -2899,7 +2930,14 @@ function toggleTickTockSound() {
         safetyCounter++;
       }
 
-      const mechanics = ['backward_departure', 'on_time_check', 'compare_routes', 'two_legs_prep', 'sudden_change'];
+      const mechanics = [
+        'backward_departure',
+        'backward_prep',
+        'on_time_check',
+        'compare_routes',
+        'two_legs_prep',
+        'sudden_change'
+      ];
       let mechanic = randomItem(mechanics);
       if (mechanic === trainingState.lastMechanic) {
         mechanic = randomItem(mechanics.filter(m => m !== trainingState.lastMechanic));
@@ -2916,7 +2954,8 @@ function toggleTickTockSound() {
         const correctLeave = deadlineMins - travel;
 
         return {
-          badge: 'Sfida 1 • Calcolo a ritroso',
+          mechanic,
+          badge: 'Calcolo a ritroso',
           title: place.title,
           story: `${place.context} alle ${deadlineStr}. Per arrivare ${place.name} ci vogliono ${travel} minuti di tragitto.`,
           cards: [
@@ -2930,6 +2969,32 @@ function toggleTickTockSound() {
           explanationOk: `Ottimo calcolo! Togliendo ${travel} min di tragitto dalle ${deadlineStr}, esci alle ${minutesToHHMM(correctLeave)}.`,
           explanationKo: `Partendo dalle ${deadlineStr} e togliendo ${travel} minuti di tragitto, l'orario giusto per uscire è ${minutesToHHMM(correctLeave)}.`,
           formula: `${deadlineStr} − ${travel} min = ${minutesToHHMM(correctLeave)}`
+        };
+      }
+
+      if (mechanic === 'backward_prep') {
+        const prep = randomItem([10, 15, 20, 25, 30]);
+        const travel = randomItem([10, 15, 20, 25, 30]);
+        const totalNeeded = prep + travel;
+        const leaveMins = deadlineMins - travel;
+        const correctPrepStart = deadlineMins - totalNeeded;
+
+        return {
+          mechanic,
+          badge: 'Calcolo a ritroso completo',
+          title: place.title,
+          story: `${place.context} alle ${deadlineStr}. Ti servono ${prep} minuti per prepararti prima di uscire e ${travel} minuti di tragitto per arrivare ${place.name}.`,
+          cards: [
+            { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
+            { label: 'Preparazione', value: `${prep} min`, color: 'amber' },
+            { label: 'Tempo tragitto', value: `${travel} min`, color: 'rose' }
+          ],
+          questionText: 'A che ora devi COMINCIARE A PREPARARTI per arrivare puntuale?',
+          hint: `Somma preparazione e tragitto (${prep} + ${travel} = ${totalNeeded} min) e sottraili dalle ${deadlineStr}.`,
+          options: buildTimeOptions(correctPrepStart, [-25, -15, -10, +10, +15, +20, +prep]),
+          explanationOk: `Ottimo! Sommando ${prep} min di preparazione + ${travel} min di tragitto (${totalNeeded} min totali), inizi a prepararti alle ${minutesToHHMM(correctPrepStart)} ed esci alle ${minutesToHHMM(leaveMins)}.`,
+          explanationKo: `Bisogna sommare preparazione (${prep} min) e tragitto (${travel} min) = ${totalNeeded} minuti. Tornando indietro dalle ${deadlineStr}, devi iniziare a prepararti alle ${minutesToHHMM(correctPrepStart)} (per poi uscire alle ${minutesToHHMM(leaveMins)}).`,
+          formula: `${deadlineStr} − (${prep} + ${travel} min) = ${minutesToHHMM(correctPrepStart)}`
         };
       }
 
@@ -2971,7 +3036,7 @@ function toggleTickTockSound() {
 
         return {
           mechanic,
-          badge: 'Sfida 2 • Sei in tempo?',
+          badge: 'Sei in tempo?',
           title: place.title,
           story: `Adesso sono le ${nowStr} e devi essere ${place.name} entro le ${deadlineStr}. Ti servono ${prep} minuti per prepararti e ${travel} minuti per il tragitto.`,
           cards: [
@@ -2997,23 +3062,17 @@ function toggleTickTockSound() {
         let availableMins = 25;
 
         if (scenarioType === 'only_bus') {
-          // Bus chiaramente entro il tempo disponibile (totalBus <= availableMins),
-          // Piedi chiaramente oltre il tempo disponibile (walkMins > availableMins)
           busWait = randomItem([5, 10]);
           busMins = randomItem([10, 15]);
           const totalBusCandidate = busWait + busMins;
-          // Può essere uguale (es. 20 min su 20 min disponibili -> arrivo esatto!) oppure con margine (+5 min)
           availableMins = totalBusCandidate + randomItem([0, 5]);
           walkMins = availableMins + randomItem([10, 15]);
         } else if (scenarioType === 'only_walk') {
-          // Piedi chiaramente entro il tempo disponibile (walkMins <= availableMins),
-          // Bus chiaramente oltre il tempo disponibile (totalBus > availableMins)
           walkMins = randomItem([15, 20, 25]);
           availableMins = walkMins + randomItem([0, 5]);
           busWait = randomItem([15, 20]);
           busMins = Math.max(10, availableMins - busWait + randomItem([10, 15]));
         } else {
-          // Entrambe le opzioni rientrano nel tempo disponibile (<= availableMins)
           walkMins = randomItem([20, 25, 30]);
           busWait = randomItem([5, 10]);
           busMins = randomItem([10, 15]);
@@ -3067,7 +3126,7 @@ function toggleTickTockSound() {
 
         return {
           mechanic,
-          badge: 'Sfida 3 • Confronto opzioni',
+          badge: 'Confronto opzioni',
           title: place.title,
           story: `Sono le ${nowStr} e sei già pronto sulla porta. Devi arrivare ${place.name} entro le ${deadlineStr}. Puoi andare a piedi (${walkMins} min) oppure prendere il bus (${busWait} min di attesa + ${busMins} min di corsa).`,
           cards: [
@@ -3094,7 +3153,7 @@ function toggleTickTockSound() {
 
         return {
           mechanic,
-          badge: 'Sfida 4 • Somma delle tappe',
+          badge: 'Somma delle tappe',
           title: place.title,
           story: `Devi arrivare ${place.name} alle ${deadlineStr}. Prima però devi prepararti (${prep} min), fare la prima tappa fino alla fermata (${leg1} min) e poi la seconda tappa fino a destinazione (${leg2} min).`,
           cards: [
@@ -3121,7 +3180,7 @@ function toggleTickTockSound() {
         const correctLeave = deadlineMins - totalTravel;
         return {
           mechanic: 'sudden_change',
-          badge: 'Sfida 5 • Cambio di programma',
+          badge: 'Cambio di programma',
           title: `${place.title} (Imprevisto)`,
           story: `Dovevi essere ${place.name} alle ${deadlineStr} con un tragitto normale di ${baseTravel} minuti. Però c'è un lavoro stradale che aggiunge ${extraDelay} minuti al percorso!`,
           cards: [
@@ -3143,7 +3202,7 @@ function toggleTickTockSound() {
         const correctLeave = newDeadlineMins - baseTravel;
         return {
           mechanic: 'sudden_change',
-          badge: 'Sfida 5 • Cambio di programma',
+          badge: 'Cambio di programma',
           title: `${place.title} (Anticipo)`,
           story: `L'appuntamento ${place.name} delle ${deadlineStr} è stato anticipato di ${extraDelay} minuti (quindi alle ${newDeadlineStr}). Il tuo tragitto resta di ${baseTravel} minuti.`,
           cards: [
