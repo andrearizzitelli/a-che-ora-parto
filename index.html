@@ -392,7 +392,7 @@
             </div>
           </div>
 
-          <!-- Badge Totale Attuale (Incluso nello stesso box, senza icona maglietta) -->
+          <!-- Badge Totale Attuale -->
           <div class="flex items-center justify-between bg-white border border-amber-200/90 rounded-xl px-4 py-3">
             <span class="text-sm font-bold text-amber-950">
               Durata della preparazione:
@@ -455,7 +455,7 @@
           </svg>
         </div>
 
-        <!-- Controllo Minuti di Tragitto (Struttura omogenea alla Fase 2) -->
+        <!-- Controllo Minuti di Tragitto -->
         <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -483,24 +483,20 @@
               oninput="setRealTravel(parseInt(this.value, 10))"
               class="w-full accent-rose-600 h-2.5 bg-rose-200 rounded-lg cursor-pointer block"
             />
-            <!-- Tacche allineate esattamente al centro del cursore (considerando il raggio thumb ~8px) -->
+            <!-- Tacche allineate esattamente al centro del cursore -->
             <div class="relative h-6 text-[11px] font-medium text-slate-600 mt-1 mx-[8px]">
-              <!-- Tacca 5 min (0%) -->
               <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 0%;">
                 <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
                 <span>5 min</span>
               </div>
-              <!-- Tacca 45 min ((45-5)/(120-5) = 34.78%) -->
               <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 34.7826%;">
                 <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
                 <span>45 min</span>
               </div>
-              <!-- Tacca 90 min ((90-5)/(120-5) = 73.91%) -->
               <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 73.913%;">
                 <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
                 <span>90 min</span>
               </div>
-              <!-- Tacca 120 min (100%) -->
               <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 100%;">
                 <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
                 <span>120 min</span>
@@ -713,7 +709,7 @@
                 --:--
               </div>
               <div id="out-prep-countdown" class="text-xs font-semibold text-amber-700 mt-1">
-                tra -- min
+                tra -- minuti
               </div>
             </div>
 
@@ -726,7 +722,7 @@
                 --:--
               </div>
               <div id="out-leave-countdown" class="text-xs font-semibold text-rose-700 mt-1">
-                tra -- min
+                tra -- minuti
               </div>
             </div>
           </div>
@@ -738,7 +734,7 @@
                 Libero
               </div>
               <div id="bar-prep" class="timeline-segment bg-amber-400 flex items-center justify-center text-[11px] font-bold text-amber-950" style="width: 25%;">
-                Prep.
+                Preparazione
               </div>
               <div id="bar-travel" class="timeline-segment bg-rose-500 flex items-center justify-center text-[11px] font-bold text-white" style="width: 30%;">
                 Tragitto
@@ -798,11 +794,11 @@
               </div>
             </div>
 
-            <!-- Legenda Colori Fasi (3 fasi) -->
+            <!-- Legenda Colori Fasi (3 fasi senza abbreviazioni) -->
             <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold bg-white p-2 rounded-xl border border-slate-200 text-center">
-              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Libero</div>
-              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Preparaz.</div>
-              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tragitto</div>
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span> Libero</div>
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span> Preparazione</div>
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span> Tragitto</div>
             </div>
 
             <!-- Controlli Riproduzione Orologio -->
@@ -917,15 +913,12 @@
           <!-- Popolato da JS -->
         </div>
 
-        <!-- Domanda Dinamica Unica -->
+        <!-- Domanda Dinamica Unica (senza suggerimenti che anticipano la risposta) -->
         <div class="pt-2 border-t border-slate-100">
-          <label id="gym-question-label" class="block text-sm font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+          <label id="gym-question-label" class="block text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
             <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold shrink-0">?</span>
             <span id="gym-question-text">Scegli la risposta giusta:</span>
           </label>
-          <p id="gym-question-hint" class="text-xs text-slate-500 mb-3">
-            Ragiona sui minuti e sugli orari qui sopra.
-          </p>
           <div id="gym-options-grid" class="grid grid-cols-2 gap-2.5">
             <!-- Bottoni opzioni generati da JS -->
           </div>
@@ -1089,7 +1082,7 @@
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
         <div>
           <div class="text-[11px] font-semibold text-slate-500">Totale Preparazione</div>
-          <div id="builder-total-mins" class="text-xl font-extrabold text-amber-700">15 min</div>
+          <div id="builder-total-mins" class="text-xl font-extrabold text-amber-700">15 minuti</div>
         </div>
         <button onclick="applyPrepBuilderTotal()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-xs transition active:scale-95">
           Usa questo tempo
@@ -1218,7 +1211,7 @@
     })();
 
     // =========================================================================
-    // 2. UTILITÀ TEMPORALI E MOTORE SONORO (INCLUSO TIC-TAC DISCRETO)
+    // 2. UTILITÀ TEMPORALI E MOTORE SONORO (INCLUSO TA-DÀ! ALL'ARRIVO)
     // =========================================================================
     function minutesToHHMM(totalMinutes) {
       let m = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
@@ -1435,6 +1428,15 @@
             scheduleSoftNote(ctx, 783.99, 0.11, 0.34, 0.055, 'sine');
             break;
 
+          case 'tada':
+            // Fanfara riconoscibile "TA-DÀ!" (anacrusi breve + accordo squillante sostenuto)
+            scheduleSoftNote(ctx, 523.25, 0.00, 0.14, 0.13, 'triangle'); // TA (Do5)
+            scheduleSoftNote(ctx, 659.25, 0.00, 0.14, 0.08, 'sine');     // Mi5
+            scheduleSoftNote(ctx, 783.99, 0.13, 0.65, 0.16, 'triangle'); // DÀ! (Sol5 sostenuto)
+            scheduleSoftNote(ctx, 1046.50, 0.13, 0.65, 0.14, 'sine');    // Do6 brillante
+            scheduleSoftNote(ctx, 659.25, 0.13, 0.65, 0.10, 'sine');     // Mi5 armonico
+            break;
+
           case 'encourage':
             scheduleSoftNote(ctx, 440.00, 0.00, 0.22, 0.045, 'sine');
             scheduleSoftNote(ctx, 554.37, 0.09, 0.24, 0.045, 'sine');
@@ -1468,7 +1470,7 @@
         }
       } catch (e) {}
     }
-    
+
     function updateSoundToggleUI() {
       const btn = document.getElementById('btn-toggle-sounds');
       const icon = document.getElementById('sound-toggle-icon');
@@ -1580,8 +1582,8 @@
           items: [
             '<strong>Riquadro giallo (Inizia a prepararti):</strong> è l\'ora in cui devi smettere quello che stai facendo e iniziare a prepararti.',
             '<strong>Riquadro rosso (Esci di casa):</strong> è l\'ora in cui devi chiudere la porta e partire.',
-            '<strong>Orologio analogico:</strong> mostra i colori del tempo libero (verde), preparazione (giallo) e tragitto (rosso). Puoi silenziare il tic-tac dal pulsante in alto a destra dell\'orologio.',
-            '<strong>Avviso sonoro:</strong> tocca il pulsante blu in basso per ricevere un suono quando arriva l\'ora di prepararti e di uscire.'
+            '<strong>Orologio analogico:</strong> mostra i colori del tempo libero (verde), preparazione (giallo) e tragitto (rosso). Scorre veloce nelle ore libere e rallenta quando inizia la preparazione.',
+            '<strong>Avviso sonoro:</strong> tocca il pulsante blu in basso per ricevere un suono quando arriva l\'ora di prepararti, di uscire e di arrivare.'
           ]
         };
       }
@@ -1724,6 +1726,7 @@
       monitorActive: false,
       notifiedPrep: false,
       notifiedLeave: false,
+      notifiedArrival: false,
       presetsDrawerOpen: false,
       presets: [
         { name: 'Lavoro / Turno', target: '09:00', prep: 20, travel: 25 },
@@ -1733,6 +1736,7 @@
       activities: [
         { id: 'act-colazione', name: 'Colazione', icon: 'coffee', mins: 10, checked: false },
         { id: 'act-bagno', name: 'Andare in bagno', icon: 'toilet', mins: 10, checked: false },
+        { id: 'act-lavarsi', name: 'Lavarsi', icon: 'bubbles', mins: 10, checked: false },
         { id: 'act-doccia', name: 'Doccia', icon: 'shower-head', mins: 15, checked: false },
         { id: 'act-denti', name: 'Lavarsi i denti', icon: 'toothbrush', mins: 5, checked: true },
         { id: 'act-vestirsi', name: 'Vestirsi e scarpe', icon: 'shirt', mins: 5, checked: true },
@@ -1740,8 +1744,8 @@
         { id: 'act-riordinare', name: 'Riordinare', icon: 'broom', mins: 5, checked: false },
       ],
       routines: [
-        { name: 'Uscita veloce', activityIds: ['act-denti', 'act-vestirsi'] },
-        { name: 'Mattina completa', activityIds: ['act-bagno', 'act-doccia', 'act-colazione', 'act-denti', 'act-vestirsi', 'act-zaino', 'act-riordinare'] }
+        { name: 'Uscita veloce', activityIds: ['act-lavarsi', 'act-denti', 'act-vestirsi'] },
+        { name: 'Mattina completa', activityIds: ['act-colazione', 'act-bagno', 'act-doccia', 'act-denti', 'act-vestirsi', 'act-zaino', 'act-riordinare'] }
       ]
     };
 
@@ -1839,7 +1843,6 @@
       return minutesToHHMM(roundedMins);
     }
 
-    // Mostra/nasconde il box degli appuntamenti abituali nella Fase 1
     function togglePresetsDrawer(forceOpen) {
       const drawer = document.getElementById('presets-drawer');
       const btn = document.getElementById('btn-toggle-presets');
@@ -1861,7 +1864,6 @@
       playGentleChime('pop');
     }
 
-    // Azzera lo stato dell'appuntamento corrente quando si clicca su "Nuovo appuntamento"
     function startNewAppointment() {
       realState.loadedPresetIndex = null;
       realState.destinationName = '';
@@ -1871,6 +1873,7 @@
       realState.travelMinutes = 20;
       realState.notifiedPrep = false;
       realState.notifiedLeave = false;
+      realState.notifiedArrival = false;
 
       if (realState.monitorActive) {
         realState.monitorActive = false;
@@ -1964,6 +1967,7 @@
         realState.targetTime = e.target.value;
         realState.notifiedPrep = false;
         realState.notifiedLeave = false;
+        realState.notifiedArrival = false;
         saveWizardSessionState();
         recalculateRealMode();
         playGentleChime('pop');
@@ -2002,6 +2006,7 @@
       realState.travelMinutes = p.travel;
       realState.notifiedPrep = false;
       realState.notifiedLeave = false;
+      realState.notifiedArrival = false;
 
       document.getElementById('real-destination-name').value = p.name;
       document.getElementById('real-target-time').value = p.target;
@@ -2041,7 +2046,7 @@
             ${isSelected ? '<span class="text-[10px] font-bold bg-indigo-600 text-white px-1.5 py-0.5 rounded-md">Selezionato</span>' : ''}
           </div>
           <div class="text-xs text-slate-500 mt-0.5">
-            Arrivo <strong>${p.target}</strong> • Prep. ${p.prep}m • Tragitto ${p.travel}m
+            Arrivo <strong>${p.target}</strong> • Preparazione ${p.prep} min • Tragitto ${p.travel} min
           </div>
         `;
         mainBtn.onclick = () => applyPresetToCurrentView(p, idx);
@@ -2124,7 +2129,7 @@
       selected.forEach((act, idx) => {
         const chip = document.createElement('span');
         chip.className = 'inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-100 text-amber-950 px-2 py-1 rounded-md border border-amber-200';
-        chip.innerHTML = `<span class="font-extrabold text-amber-700">${idx + 1}.</span> ${act.name} (${act.mins}m)`;
+        chip.innerHTML = `<span class="font-extrabold text-amber-700">${idx + 1}.</span> ${act.name} (${act.mins} min)`;
         chipsBox.appendChild(chip);
 
         if (idx < selected.length - 1) {
@@ -2152,7 +2157,7 @@
       selected.forEach((act, idx) => {
         const item = document.createElement('span');
         item.className = 'inline-flex items-center gap-1 bg-white border border-amber-200 px-2 py-1 rounded-lg text-[11px]';
-        item.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span><span>${act.name}</span><span class="text-amber-700 font-bold">(${act.mins}m)</span>`;
+        item.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span><span>${act.name}</span><span class="text-amber-700 font-bold">(${act.mins} min)</span>`;
         list.appendChild(item);
 
         if (idx < selected.length - 1) {
@@ -2178,6 +2183,7 @@
       realState.travelMinutes = Math.min(120, Math.max(5, mins));
       realState.notifiedPrep = false;
       realState.notifiedLeave = false;
+      realState.notifiedArrival = false;
       updateButtonStyles();
       recalculateRealMode();
       saveWizardSessionState();
@@ -2651,9 +2657,10 @@
       if (text.includes('doccia')) return 'shower-head';
       if (text.includes('zaino') || text.includes('borsa') || text.includes('chiavi') || text.includes('portafoglio') || text.includes('documenti')) return 'backpack';
       if (text.includes('farmaco') || text.includes('medicine') || text.includes('pastiglia')) return 'pill';
-      if (text.includes('ordinare') || text.includes('riordinare') || text.includes('pulire') || text.includes('spazzare')) return 'broom';
-      if (text.includes('mangiare') || text.includes('cucinare') || text.includes('panino') || text.includes('pranzare') || text.includes('cenare')) return 'hamburger';
+      if (text.includes('ordinare') || text.includes('riordinare') || text.includes('pulire') || text.includes('spazzare') || text.includes('scopa')) return 'broom';
+      if (text.includes('mangiare') || text.includes('cucinare') || text.includes('panino') || text.includes('pranzare') || text.includes('cenare') || text.includes('pasto')) return 'hamburger';
       if (text.includes('piatti')) return 'droplets';
+      if (text.includes('lavarsi') || text.includes('sciacquarsi') || text.includes('rinfrescarsi')) return 'bubbles';
       return 'check-circle';
     }
 
@@ -2700,12 +2707,21 @@
       const now = new Date();
       const currentMins = now.getHours() * 60 + now.getMinutes();
       let targetMins = hhmmToMinutes(realState.targetTime);
-      if (targetMins < currentMins - 240) {
+      // Se l'orario impostato è precedente all'ora attuale, consideralo per domani
+      if (targetMins <= currentMins) {
         targetMins += 1440;
       }
       const leaveMins = targetMins - realState.travelMinutes;
       const startPrepMins = leaveMins - realState.prepMinutes;
       return { currentMins, startPrepMins, leaveMins, targetMins };
+    }
+
+    function formatMinutesDuration(mins) {
+      if (mins < 60) return `${mins} min`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (m === 0) return `${h} ${h === 1 ? 'ora' : 'ore'}`;
+      return `${h} ${h === 1 ? 'ora' : 'ore'} e ${m} min`;
     }
 
     function recalculateRealMode() {
@@ -2714,10 +2730,14 @@
       const badge1 = document.getElementById('live-clock-badge');
       if (badge1) badge1.textContent = nowFormatted;
 
+      const isTomorrow = targetMins >= 1440;
       const destHeading = document.getElementById('final-dest-heading');
       if (destHeading) {
         const cleanDest = (realState.destinationName || '').trim();
-        destHeading.textContent = cleanDest ? `${cleanDest} • Arrivo ${minutesToHHMM(targetMins)}` : 'Quando prepararti e partire';
+        const daySuffix = isTomorrow ? ' (domani)' : '';
+        destHeading.textContent = cleanDest
+          ? `${cleanDest} • Arrivo ${minutesToHHMM(targetMins)}${daySuffix}`
+          : `Quando prepararti e partire${daySuffix}`;
       }
 
       document.getElementById('out-prep-time').textContent = minutesToHHMM(startPrepMins);
@@ -2733,29 +2753,29 @@
       const reassuranceText = document.getElementById('reassurance-text');
 
       if (diffToPrep > 0) {
-        prepCountdown.textContent = `tra ${diffToPrep} min`;
-        leaveCountdown.textContent = `tra ${diffToLeave} min`;
+        prepCountdown.textContent = `tra ${formatMinutesDuration(diffToPrep)}`;
+        leaveCountdown.textContent = `tra ${formatMinutesDuration(diffToLeave)}`;
         statusPill.textContent = 'Tempo Libero';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
-        reassuranceText.innerHTML = `Hai ancora <strong>${diffToPrep} minuti</strong> liberi. Inizia a prepararti alle <strong>${minutesToHHMM(startPrepMins)}</strong> per uscire serenamente alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
+        reassuranceText.innerHTML = `Hai ancora <strong>${formatMinutesDuration(diffToPrep)}</strong> di tempo libero. Inizia a prepararti alle <strong>${minutesToHHMM(startPrepMins)}</strong> per uscire serenamente alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
       } else if (diffToLeave > 0) {
         prepCountdown.textContent = 'ADESSO!';
-        leaveCountdown.textContent = `tra ${diffToLeave} min`;
+        leaveCountdown.textContent = `tra ${formatMinutesDuration(diffToLeave)}`;
         statusPill.textContent = 'Preparati ora';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 animate-pulse shrink-0';
         reassuranceText.innerHTML = `È il momento di prepararti. Uscirai dalla porta alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
       } else if (targetMins - currentMins > 0) {
-        prepCountdown.textContent = 'Fatto';
+        prepCountdown.textContent = 'Completata';
         leaveCountdown.textContent = 'ESCI ORA!';
         statusPill.textContent = 'In viaggio';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 animate-pulse shrink-0';
-        reassuranceText.innerHTML = `È ora di partire! Hai ${targetMins - currentMins} minuti di tragitto per arrivare alle <strong>${minutesToHHMM(targetMins)}</strong>.`;
+        reassuranceText.innerHTML = `È ora di partire! Hai ${formatMinutesDuration(targetMins - currentMins)} di tragitto per arrivare alle <strong>${minutesToHHMM(targetMins)}</strong>.`;
       } else {
         prepCountdown.textContent = '--';
         leaveCountdown.textContent = '--';
-        statusPill.textContent = 'Orario passato';
+        statusPill.textContent = 'Orario raggiunto';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700 shrink-0';
-        reassuranceText.textContent = `Questo appuntamento era previsto per le ${minutesToHHMM(targetMins)}. Tocca "Nuovo appuntamento" per impostare un nuovo orario.`;
+        reassuranceText.textContent = `È arrivato l'orario previsto (${minutesToHHMM(targetMins)}). Tocca "Nuovo appuntamento" per impostare un nuovo orario.`;
       }
 
       const freeMins = Math.max(0, diffToPrep);
@@ -2766,13 +2786,13 @@
       const wTravel = Math.max(5, 100 - wFree - wPrep);
 
       document.getElementById('bar-free').style.width = `${wFree}%`;
-      document.getElementById('bar-free').textContent = wFree > 14 ? `${freeMins}m` : '';
+      document.getElementById('bar-free').textContent = wFree > 18 ? `${formatMinutesDuration(freeMins)}` : '';
 
       document.getElementById('bar-prep').style.width = `${wPrep}%`;
-      document.getElementById('bar-prep').textContent = wPrep > 12 ? `${realState.prepMinutes}m` : '';
+      document.getElementById('bar-prep').textContent = wPrep > 18 ? `Preparazione (${realState.prepMinutes}m)` : (wPrep > 11 ? `${realState.prepMinutes}m` : '');
 
       document.getElementById('bar-travel').style.width = `${wTravel}%`;
-      document.getElementById('bar-travel').textContent = wTravel > 12 ? `${realState.travelMinutes}m` : '';
+      document.getElementById('bar-travel').textContent = wTravel > 18 ? `Tragitto (${realState.travelMinutes}m)` : (wTravel > 11 ? `${realState.travelMinutes}m` : '');
 
       renderStep2ActivitiesSequence();
 
@@ -2787,6 +2807,11 @@
           playGentleChime('leave_now');
           showToast(`Sono le ${minutesToHHMM(leaveMins)}: è ora di uscire e scendere di casa!`);
         }
+        if (targetMins - currentMins <= 0 && !realState.notifiedArrival) {
+          realState.notifiedArrival = true;
+          playGentleChime('tada');
+          showToast(`Ta-dà! Sono le ${minutesToHHMM(targetMins)}: sei arrivato all'ora dell'appuntamento!`);
+        }
       }
     }
 
@@ -2798,10 +2823,11 @@
       if (realState.monitorActive) {
         realState.notifiedPrep = false;
         realState.notifiedLeave = false;
+        realState.notifiedArrival = false;
         playGentleChime('alert');
         btn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition bg-emerald-600 hover:bg-emerald-700 text-white';
         label.textContent = 'Avviso sonoro ATTIVO (ti avviso io!)';
-        showToast('Perfetto! Tieni aperta l\'app: ti avviso io quando prepararti.');
+        showToast('Perfetto! Tieni aperta l\'app: ti avviso io quando prepararti e uscire.');
       } else {
         playGentleChime('pop');
         btn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition bg-indigo-600 hover:bg-indigo-700 text-white';
@@ -2810,32 +2836,50 @@
     }
 
     // =========================================================================
-    // 4. OROLOGIO ANALOGICO INTEGRATO NELLA FASE 5
+    // 4. OROLOGIO ANALOGICO INTEGRATO NELLA FASE 5 (VELOCITÀ ADATTIVA + TA-DÀ!)
     // =========================================================================
     const simState = {
       rafId: null,
       isPlaying: false,
       startMins: 0,
+      slowdownStartMins: 0,
       prepStartMins: 0,
       leaveMins: 0,
       targetMins: 0,
       currentSimMins: 0,
       lastFrameTime: 0,
-      durationMs: 14000,
+      fastDurationMs: 5500,
+      slowDurationMs: 9500,
       playedSimPrep: false,
       playedSimLeave: false,
+      playedSimArrival: false,
     };
 
     function openIntegratedClock() {
       const { currentMins, startPrepMins, leaveMins, targetMins } = getPlanTimestamps();
       const effectiveStart = currentMins >= targetMins ? Math.min(startPrepMins - 15, targetMins - 45) : currentMins;
-      const totalSpan = Math.max(15, targetMins - effectiveStart);
-      simState.durationMs = Math.min(40000, Math.max(12000, totalSpan * 650));
+
+      // Inizia a rallentare circa 15 minuti prima della preparazione (o dall'inizio se manca meno tempo)
+      const leadBufferMins = 15;
+      const slowdownStart = Math.max(effectiveStart, startPrepMins - leadBufferMins);
+
+      const fastSpanMins = Math.max(0, slowdownStart - effectiveStart);
+      const slowSpanMins = Math.max(5, targetMins - slowdownStart);
+
       simState.startMins = effectiveStart;
+      simState.slowdownStartMins = slowdownStart;
       simState.prepStartMins = startPrepMins;
       simState.leaveMins = leaveMins;
       simState.targetMins = targetMins;
       simState.currentSimMins = effectiveStart;
+
+      // Durata fase veloce: compressa in massimo 5.5 secondi anche se mancano molte ore (es. domani mattina)
+      simState.fastDurationMs = fastSpanMins <= 0
+        ? 0
+        : Math.min(5500, Math.max(2200, fastSpanMins * 12));
+
+      // Durata fase critica (pre-preparazione + preparazione + tragitto): lenta e ben leggibile
+      simState.slowDurationMs = Math.min(14000, Math.max(7500, slowSpanMins * 190));
 
       restartClockSimulation(false);
     }
@@ -2850,6 +2894,7 @@
       simState.currentSimMins = simState.startMins;
       simState.playedSimPrep = simState.startMins >= simState.prepStartMins;
       simState.playedSimLeave = simState.startMins >= simState.leaveMins;
+      simState.playedSimArrival = false;
       simState.isPlaying = true;
       simState.lastFrameTime = performance.now();
       if (withSound) playGentleChime('pop');
@@ -2892,12 +2937,32 @@
         stopClockTickTock();
         return;
       }
-      const dt = now - simState.lastFrameTime;
+      const dt = Math.min(100, now - simState.lastFrameTime);
       simState.lastFrameTime = now;
 
-      const totalSpan = Math.max(1, simState.targetMins - simState.startMins);
-      const minsPerMs = totalSpan / simState.durationMs;
+      const fastSpanMins = Math.max(0, simState.slowdownStartMins - simState.startMins);
+      const slowSpanMins = Math.max(1, simState.targetMins - simState.slowdownStartMins);
+
+      let minsPerMs = 0;
+      if (simState.currentSimMins < simState.slowdownStartMins && fastSpanMins > 0 && simState.fastDurationMs > 0) {
+        // Velocità rapida durante le ore di attesa lontane dalla scadenza
+        const fastRate = fastSpanMins / simState.fastDurationMs;
+        const slowRate = slowSpanMins / simState.slowDurationMs;
+        // Transizione morbida negli ultimi 20 minuti prima del rallentamento
+        const distToSlowdown = simState.slowdownStartMins - simState.currentSimMins;
+        if (distToSlowdown < 20 && fastRate > slowRate) {
+          const factor = Math.max(0.25, distToSlowdown / 20);
+          minsPerMs = slowRate + (fastRate - slowRate) * factor;
+        } else {
+          minsPerMs = fastRate;
+        }
+      } else {
+        // Velocità lenta e chiara a ridosso della preparazione, durante la preparazione e nel tragitto
+        minsPerMs = slowSpanMins / simState.slowDurationMs;
+      }
+
       simState.currentSimMins += dt * minsPerMs;
+
       if (!simState.playedSimPrep && simState.currentSimMins >= simState.prepStartMins) {
         simState.playedSimPrep = true;
         playGentleChime('prep_start');
@@ -2911,7 +2976,10 @@
         simState.currentSimMins = simState.targetMins;
         simState.isPlaying = false;
         stopClockTickTock();
-        playGentleChime('success');
+        if (!simState.playedSimArrival) {
+          simState.playedSimArrival = true;
+          playGentleChime('tada');
+        }
         updateSimPlayPauseBtn();
         drawClockFrame(simState.currentSimMins);
         return;
@@ -3150,15 +3218,14 @@
           story: `${place.context} alle ${deadlineStr}. Per arrivare ${place.name} ci vogliono ${travel} minuti di tragitto.`,
           cards: [
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
-            { label: 'Tempo tragitto', value: `${travel} min`, color: 'rose' },
+            { label: 'Tempo tragitto', value: `${travel} minuti`, color: 'rose' },
             { label: 'Destinazione', value: place.title, color: 'amber' }
           ],
           questionText: 'Entro che ora devi USCIRE DI CASA per arrivare in tempo?',
-          hint: `Parti dalle ${deadlineStr} e torna indietro di ${travel} minuti.`,
           options: buildTimeOptions(correctLeave, [-20, -15, -10, +5, +10, +15, +20]),
-          explanationOk: `Ottimo calcolo! Togliendo ${travel} min di tragitto dalle ${deadlineStr}, esci alle ${minutesToHHMM(correctLeave)}.`,
+          explanationOk: `Ottimo calcolo! Togliendo ${travel} minuti di tragitto dalle ${deadlineStr}, esci alle ${minutesToHHMM(correctLeave)}.`,
           explanationKo: `Partendo dalle ${deadlineStr} e togliendo ${travel} minuti di tragitto, l'orario giusto per uscire è ${minutesToHHMM(correctLeave)}.`,
-          formula: `${deadlineStr} − ${travel} min = ${minutesToHHMM(correctLeave)}`
+          formula: `${deadlineStr} − ${travel} minuti = ${minutesToHHMM(correctLeave)}`
         };
       }
 
@@ -3176,15 +3243,14 @@
           story: `${place.context} alle ${deadlineStr}. Ti servono ${prep} minuti per prepararti prima di uscire e ${travel} minuti di tragitto per arrivare ${place.name}.`,
           cards: [
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
-            { label: 'Preparazione', value: `${prep} min`, color: 'amber' },
-            { label: 'Tempo tragitto', value: `${travel} min`, color: 'rose' }
+            { label: 'Preparazione', value: `${prep} minuti`, color: 'amber' },
+            { label: 'Tempo tragitto', value: `${travel} minuti`, color: 'rose' }
           ],
           questionText: 'A che ora devi COMINCIARE A PREPARARTI per arrivare puntuale?',
-          hint: `Somma preparazione e tragitto (${prep} + ${travel} = ${totalNeeded} min) e sottraili dalle ${deadlineStr}.`,
           options: buildTimeOptions(correctPrepStart, [-25, -15, -10, +10, +15, +20, +prep]),
-          explanationOk: `Ottimo! Sommando ${prep} min di preparazione + ${travel} min di tragitto (${totalNeeded} min totali), inizi a prepararti alle ${minutesToHHMM(correctPrepStart)} ed esci alle ${minutesToHHMM(leaveMins)}.`,
-          explanationKo: `Bisogna sommare preparazione (${prep} min) e tragitto (${travel} min) = ${totalNeeded} minuti. Tornando indietro dalle ${deadlineStr}, devi iniziare a prepararti alle ${minutesToHHMM(correctPrepStart)} (per poi uscire alle ${minutesToHHMM(leaveMins)}).`,
-          formula: `${deadlineStr} − (${prep} + ${travel} min) = ${minutesToHHMM(correctPrepStart)}`
+          explanationOk: `Ottimo! Sommando ${prep} minuti di preparazione + ${travel} minuti di tragitto (${totalNeeded} minuti totali), inizi a prepararti alle ${minutesToHHMM(correctPrepStart)} ed esci alle ${minutesToHHMM(leaveMins)}.`,
+          explanationKo: `Bisogna sommare preparazione (${prep} minuti) e tragitto (${travel} minuti) = ${totalNeeded} minuti. Tornando indietro dalle ${deadlineStr}, devi iniziare a prepararti alle ${minutesToHHMM(correctPrepStart)} (per poi uscire alle ${minutesToHHMM(leaveMins)}).`,
+          formula: `${deadlineStr} − (${prep} + ${travel} minuti) = ${minutesToHHMM(correctPrepStart)}`
         };
       }
 
@@ -3202,21 +3268,21 @@
 
         let correctLabel = '';
         if (diff >= 10) {
-          correctLabel = `Sì, arrivo con ${diff} min di anticipo`;
+          correctLabel = `Sì, arrivo con ${diff} minuti di anticipo`;
         } else if (diff > 0) {
-          correctLabel = `Sì, arrivo giusto in tempo (${diff} min prima)`;
+          correctLabel = `Sì, arrivo giusto in tempo (${diff} minuti prima)`;
         } else if (diff === 0) {
           correctLabel = `Sì, arrivo alle ${deadlineStr} spaccate`;
         } else {
-          correctLabel = `No, arrivo con ${Math.abs(diff)} min di ritardo`;
+          correctLabel = `No, arrivo con ${Math.abs(diff)} minuti di ritardo`;
         }
 
         const distractors = [
-          `Sì, arrivo con ${Math.abs(diff) + 10} min di anticipo`,
-          `No, arrivo con ${Math.abs(diff) + 5} min di ritardo`,
+          `Sì, arrivo con ${Math.abs(diff) + 10} minuti di anticipo`,
+          `No, arrivo con ${Math.abs(diff) + 5} minuti di ritardo`,
           diff >= 0
-            ? `No, arrivo con 10 min di ritardo`
-            : `Sì, arrivo con 10 min di anticipo`
+            ? `No, arrivo con 10 minuti di ritardo`
+            : `Sì, arrivo con 10 minuti di anticipo`
         ];
 
         const options = shuffleArray([
@@ -3232,15 +3298,14 @@
           cards: [
             { label: 'Ora attuale', value: nowStr, color: 'emerald' },
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
-            { label: 'Preparazione', value: `${prep} min`, color: 'amber' },
-            { label: 'Tragitto', value: `${travel} min`, color: 'rose' }
+            { label: 'Preparazione', value: `${prep} minuti`, color: 'amber' },
+            { label: 'Tragitto', value: `${travel} minuti`, color: 'rose' }
           ],
           questionText: 'Se inizi subito a prepararti, riesci ad arrivare in tempo?',
-          hint: `Somma preparazione + tragitto (${prep} + ${travel} = ${totalNeeded} min) e aggiungili alle ${nowStr}.`,
           options,
           explanationOk: `Esatto! Dalle ${nowStr} più ${totalNeeded} minuti arrivi alle ${arrivalStr}, rispetto alle ${deadlineStr}.`,
-          explanationKo: `Facendo la somma: ${prep} min + ${travel} min = ${totalNeeded} minuti. Partendo dalle ${nowStr}, arrivi alle ${arrivalStr} (scadenza ${deadlineStr}).`,
-          formula: `${nowStr} + ${prep} min + ${travel} min = arrivo alle ${arrivalStr}`
+          explanationKo: `Facendo la somma: ${prep} minuti + ${travel} minuti = ${totalNeeded} minuti. Partendo dalle ${nowStr}, arrivi alle ${arrivalStr} (scadenza ${deadlineStr}).`,
+          formula: `${nowStr} + ${prep} minuti + ${travel} minuti = arrivo alle ${arrivalStr}`
         };
       }
 
@@ -3281,30 +3346,30 @@
 
         const formatTimingNote = (duration, arrivalStr) => {
           const margin = availableMins - duration;
-          if (margin > 0) return `arrivi alle ${arrivalStr}, con ${margin} min di anticipo`;
+          if (margin > 0) return `arrivi alle ${arrivalStr}, con ${margin} minuti di anticipo`;
           if (margin === 0) return `arrivi alle ${arrivalStr} esatte, entro l'orario limite`;
-          return `arrivi alle ${arrivalStr}, con ${Math.abs(margin)} min di ritardo`;
+          return `arrivi alle ${arrivalStr}, con ${Math.abs(margin)} minuti di ritardo`;
         };
 
         let correctLabel = '';
         let explain = '';
 
         if (walkOnTime && busOnTime) {
-          correctLabel = `Vanno bene entrambi: entro ${availableMins} min arrivi puntuale con tutti e due`;
-          explain = `Hai ${availableMins} minuti prima delle ${deadlineStr}: a piedi (${walkMins} min, ${formatTimingNote(walkMins, walkArrivalStr)}) e col bus (${busWait} + ${busMins} = ${totalBus} min, ${formatTimingNote(totalBus, busArrivalStr)}) arrivi senza ritardo!`;
+          correctLabel = `Vanno bene entrambi: entro ${availableMins} minuti arrivi puntuale con tutti e due`;
+          explain = `Hai ${availableMins} minuti prima delle ${deadlineStr}: a piedi (${walkMins} minuti, ${formatTimingNote(walkMins, walkArrivalStr)}) e col bus (${busWait} + ${busMins} = ${totalBus} minuti, ${formatTimingNote(totalBus, busArrivalStr)}) arrivi senza ritardo!`;
         } else if (busOnTime && !walkOnTime) {
-          correctLabel = `Prendere il bus (${totalBus} min tot): arrivi in tempo`;
-          explain = `Hai ${availableMins} minuti fino alle ${deadlineStr}. Col bus ci metti ${busWait} + ${busMins} = ${totalBus} min (${formatTimingNote(totalBus, busArrivalStr)}), mentre a piedi servono ${walkMins} min (${formatTimingNote(walkMins, walkArrivalStr)}).`;
+          correctLabel = `Prendere il bus (${totalBus} minuti totali): arrivi in tempo`;
+          explain = `Hai ${availableMins} minuti fino alle ${deadlineStr}. Col bus ci metti ${busWait} + ${busMins} = ${totalBus} minuti (${formatTimingNote(totalBus, busArrivalStr)}), mentre a piedi servono ${walkMins} minuti (${formatTimingNote(walkMins, walkArrivalStr)}).`;
         } else {
-          correctLabel = `Andare a piedi (${walkMins} min): arrivi in tempo`;
-          explain = `Hai ${availableMins} minuti fino alle ${deadlineStr}. A piedi ci metti ${walkMins} min (${formatTimingNote(walkMins, walkArrivalStr)}), mentre col bus servono ${busWait} + ${busMins} = ${totalBus} min (${formatTimingNote(totalBus, busArrivalStr)}).`;
+          correctLabel = `Andare a piedi (${walkMins} minuti): arrivi in tempo`;
+          explain = `Hai ${availableMins} minuti fino alle ${deadlineStr}. A piedi ci metti ${walkMins} minuti (${formatTimingNote(walkMins, walkArrivalStr)}), mentre col bus servono ${busWait} + ${busMins} = ${totalBus} minuti (${formatTimingNote(totalBus, busArrivalStr)}).`;
         }
 
         const candidateOptions = [
-          `Andare a piedi (${walkMins} min): arrivi in tempo`,
-          `Prendere il bus (${totalBus} min tot): arrivi in tempo`,
-          `Vanno bene entrambi: entro ${availableMins} min arrivi puntuale con tutti e due`,
-          `Nessuno dei due: sia a piedi (${walkMins} min) sia col bus (${totalBus} min) arrivi tardi`
+          `Andare a piedi (${walkMins} minuti): arrivi in tempo`,
+          `Prendere il bus (${totalBus} minuti totali): arrivi in tempo`,
+          `Vanno bene entrambi: entro ${availableMins} minuti arrivi puntuale con tutti e due`,
+          `Nessuno dei due: sia a piedi (${walkMins} minuti) sia col bus (${totalBus} minuti) arrivi tardi`
         ];
 
         const distractors = candidateOptions.filter(label => label !== correctLabel);
@@ -3318,19 +3383,18 @@
           mechanic,
           badge: 'Confronto opzioni',
           title: place.title,
-          story: `Sono le ${nowStr} e sei già pronto sulla porta. Devi arrivare ${place.name} entro le ${deadlineStr}. Puoi andare a piedi (${walkMins} min) oppure prendere il bus (${busWait} min di attesa + ${busMins} min di corsa).`,
+          story: `Sono le ${nowStr} e sei già pronto sulla porta. Devi arrivare ${place.name} entro le ${deadlineStr}. Puoi andare a piedi (${walkMins} minuti) oppure prendere il bus (${busWait} minuti di attesa + ${busMins} minuti di corsa).`,
           cards: [
             { label: 'Ora attuale', value: nowStr, color: 'emerald' },
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
-            { label: 'Opzione A: Piedi', value: `${walkMins} min`, color: 'amber' },
-            { label: 'Opzione B: Bus', value: `${busWait}+${busMins} = ${totalBus} min`, color: 'sky' }
+            { label: 'Opzione A: Piedi', value: `${walkMins} minuti`, color: 'amber' },
+            { label: 'Opzione B: Bus', value: `${busWait} + ${busMins} = ${totalBus} minuti`, color: 'sky' }
           ],
           questionText: 'Qual è la scelta giusta per arrivare entro l\'orario limite?',
-          hint: `Dalle ${nowStr} alle ${deadlineStr} hai ${availableMins} minuti disponibili: ogni opzione da ${availableMins} minuti o meno ti fa arrivare in tempo.`,
           options,
           explanationOk: `Scelta giusta! ${explain}`,
           explanationKo: `Hai ${availableMins} minuti disponibili (dalle ${nowStr} alle ${deadlineStr}). ${explain}`,
-          formula: `Disponibili: ${availableMins} min • Piedi: ${walkMins} min • Bus: ${busWait} + ${busMins} = ${totalBus} min`
+          formula: `Disponibili: ${availableMins} minuti • Piedi: ${walkMins} minuti • Bus: ${busWait} + ${busMins} = ${totalBus} minuti`
         };
       }
 
@@ -3345,19 +3409,18 @@
           mechanic,
           badge: 'Somma delle tappe',
           title: place.title,
-          story: `Devi arrivare ${place.name} alle ${deadlineStr}. Prima però devi prepararti (${prep} min), fare la prima tappa fino alla fermata (${leg1} min) e poi la seconda tappa fino a destinazione (${leg2} min).`,
+          story: `Devi arrivare ${place.name} alle ${deadlineStr}. Prima però devi prepararti (${prep} minuti), fare la prima tappa fino alla fermata (${leg1} minuti) e poi la seconda tappa fino a destinazione (${leg2} minuti).`,
           cards: [
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
-            { label: 'Preparazione', value: `${prep} min`, color: 'amber' },
-            { label: 'Tappa 1', value: `${leg1} min`, color: 'rose' },
-            { label: 'Tappa 2', value: `${leg2} min`, color: 'sky' }
+            { label: 'Preparazione', value: `${prep} minuti`, color: 'amber' },
+            { label: 'Tappa 1', value: `${leg1} minuti`, color: 'rose' },
+            { label: 'Tappa 2', value: `${leg2} minuti`, color: 'sky' }
           ],
           questionText: 'A che ora devi INIZIARE A PREPARARTI per fare tutto?',
-          hint: `Somma tutte e tre le durate (${prep} + ${leg1} + ${leg2} = ${totalAll} min) e sottraile dalle ${deadlineStr}.`,
           options: buildTimeOptions(correctStart, [-20, -15, -10, +5, +10, +15, +20]),
           explanationOk: `Bravissimo! Sommando ${prep} + ${leg1} + ${leg2} = ${totalAll} minuti e tornando indietro dalle ${deadlineStr}, inizi alle ${minutesToHHMM(correctStart)}.`,
-          explanationKo: `La somma totale è ${prep} + ${leg1} + ${leg2} = ${totalAll} minuti. Togliendo ${totalAll} min dalle ${deadlineStr}, devi iniziare alle ${minutesToHHMM(correctStart)}.`,
-          formula: `${deadlineStr} − (${prep} + ${leg1} + ${leg2} min) = ${minutesToHHMM(correctStart)}`
+          explanationKo: `La somma totale è ${prep} + ${leg1} + ${leg2} = ${totalAll} minuti. Togliendo ${totalAll} minuti dalle ${deadlineStr}, devi iniziare alle ${minutesToHHMM(correctStart)}.`,
+          formula: `${deadlineStr} − (${prep} + ${leg1} + ${leg2} minuti) = ${minutesToHHMM(correctStart)}`
         };
       }
 
@@ -3375,16 +3438,15 @@
           story: `Dovevi essere ${place.name} alle ${deadlineStr} con un tragitto normale di ${baseTravel} minuti. Però c'è un lavoro stradale che aggiunge ${extraDelay} minuti al percorso!`,
           cards: [
             { label: 'Orario limite', value: deadlineStr, color: 'indigo' },
-            { label: 'Tragitto solito', value: `${baseTravel} min`, color: 'emerald' },
-            { label: 'Ritardo stradale', value: `+${extraDelay} min`, color: 'rose' },
-            { label: 'Nuovo tragitto', value: `${totalTravel} min`, color: 'amber' }
+            { label: 'Tragitto solito', value: `${baseTravel} minuti`, color: 'emerald' },
+            { label: 'Ritardo stradale', value: `+${extraDelay} minuti`, color: 'rose' },
+            { label: 'Nuovo tragitto', value: `${totalTravel} minuti`, color: 'amber' }
           ],
           questionText: 'Con questo imprevisto, a che ora devi partire adesso?',
-          hint: `Il nuovo tragitto dura ${baseTravel} + ${extraDelay} = ${totalTravel} minuti. Sottraili dalle ${deadlineStr}.`,
           options: buildTimeOptions(correctLeave, [-15, -10, +5, +10, +15, +20]),
-          explanationOk: `Ottimo adattamento! Con ${extraDelay} minuti in più il viaggio dura ${totalTravel} min: partendo alle ${minutesToHHMM(correctLeave)} gestisci l'imprevisto senza ansia.`,
-          explanationKo: `Aggiungendo ${extraDelay} minuti al tragitto solito (${baseTravel} + ${extraDelay} = ${totalTravel} min), devi partire alle ${minutesToHHMM(correctLeave)}.`,
-          formula: `${deadlineStr} − (${baseTravel} + ${extraDelay} min) = ${minutesToHHMM(correctLeave)}`
+          explanationOk: `Ottimo adattamento! Con ${extraDelay} minuti in più il viaggio dura ${totalTravel} minuti: partendo alle ${minutesToHHMM(correctLeave)} gestisci l'imprevisto senza ansia.`,
+          explanationKo: `Aggiungendo ${extraDelay} minuti al tragitto solito (${baseTravel} + ${extraDelay} = ${totalTravel} minuti), devi partire alle ${minutesToHHMM(correctLeave)}.`,
+          formula: `${deadlineStr} − (${baseTravel} + ${extraDelay} minuti) = ${minutesToHHMM(correctLeave)}`
         };
       } else {
         const newDeadlineMins = deadlineMins - extraDelay;
@@ -3397,16 +3459,15 @@
           story: `L'appuntamento ${place.name} delle ${deadlineStr} è stato anticipato di ${extraDelay} minuti (quindi alle ${newDeadlineStr}). Il tuo tragitto resta di ${baseTravel} minuti.`,
           cards: [
             { label: 'Vecchio orario', value: deadlineStr, color: 'slate' },
-            { label: 'Anticipo', value: `−${extraDelay} min`, color: 'amber' },
+            { label: 'Anticipo', value: `−${extraDelay} minuti`, color: 'amber' },
             { label: 'Nuovo limite', value: newDeadlineStr, color: 'indigo' },
-            { label: 'Tragitto', value: `${baseTravel} min`, color: 'rose' }
+            { label: 'Tragitto', value: `${baseTravel} minuti`, color: 'rose' }
           ],
           questionText: 'A che ora devi partire per il nuovo orario?',
-          hint: `Il nuovo orario limite è ${newDeadlineStr}. Togli i ${baseTravel} minuti di tragitto.`,
           options: buildTimeOptions(correctLeave, [-15, -10, +5, +10, +15, +20]),
-          explanationOk: `Perfetto! Il nuovo limite è ${newDeadlineStr} e togliendo ${baseTravel} min di tragitto parti alle ${minutesToHHMM(correctLeave)}.`,
-          explanationKo: `Anticipando di ${extraDelay} minuti, l'appuntamento passa alle ${newDeadlineStr}. Togliendo ${baseTravel} min di viaggio, devi partire alle ${minutesToHHMM(correctLeave)}.`,
-          formula: `${newDeadlineStr} − ${baseTravel} min = ${minutesToHHMM(correctLeave)}`
+          explanationOk: `Perfetto! Il nuovo limite è ${newDeadlineStr} e togliendo ${baseTravel} minuti di tragitto parti alle ${minutesToHHMM(correctLeave)}.`,
+          explanationKo: `Anticipando di ${extraDelay} minuti, l'appuntamento passa alle ${newDeadlineStr}. Togliendo ${baseTravel} minuti di viaggio, devi partire alle ${minutesToHHMM(correctLeave)}.`,
+          formula: `${newDeadlineStr} − ${baseTravel} minuti = ${minutesToHHMM(correctLeave)}`
         };
       }
     }
@@ -3453,7 +3514,6 @@
       });
 
       document.getElementById('gym-question-text').textContent = q.questionText;
-      document.getElementById('gym-question-hint').textContent = q.hint;
 
       const optionsGrid = document.getElementById('gym-options-grid');
       optionsGrid.innerHTML = '';
