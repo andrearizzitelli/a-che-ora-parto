@@ -160,7 +160,7 @@
       </div>
 
       <!-- =============================================================== -->
-      <!-- FASE 1: IMPOSTA ORA IN ALTO + APPUNTAMENTI ABITUALI SOTTO       -->
+      <!-- FASE 1: IMPOSTA ORA IN ALTO + BOTTONE APPUNTAMENTI ABITUALI     -->
       <!-- =============================================================== -->
       <div id="real-phase-1" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5 step-fade-in">
         <!-- Illustrazione SVG Pulita in Testata + Aiuto Contestuale -->
@@ -192,7 +192,7 @@
           </svg>
         </div>
 
-        <!-- Sezione 1A (IN ALTO): Imposta Ora e Nome Destinazione (facoltativo) -->
+        <!-- Sezione 1A (IN ALTO): Imposta Ora e Destinazione -->
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -202,8 +202,8 @@
           </div>
 
           <div>
-            <label for="real-destination-name" class="block text-xs font-bold text-slate-700 mb-1.5">
-              Nome destinazione o appuntamento <span class="text-slate-400 font-normal">(facoltativo)</span>
+            <label for="real-destination-name" class="block text-sm font-bold text-slate-800 mb-1.5">
+              Dove devi andare? <span class="text-slate-400 font-normal">(facoltativo)</span>
             </label>
             <input
               type="text"
@@ -225,24 +225,39 @@
           </div>
         </div>
 
-        <div class="relative flex py-1 items-center">
-          <div class="grow border-t border-slate-200"></div>
-          <span class="shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">oppure scegli un appuntamento abituale</span>
-          <div class="grow border-t border-slate-200"></div>
-        </div>
-
-        <!-- Sezione 1B (SOTTO): Appuntamenti abituali con un tocco + eliminazione discreta -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
-              Appuntamenti abituali
-            </span>
-            <span class="text-[11px] text-slate-400">Tocca per caricare</span>
+        <!-- Separatore con Bottone per mostrare/nascondere gli Appuntamenti Abituali -->
+        <div class="space-y-3 pt-1">
+          <div class="relative flex items-center">
+            <div class="grow border-t border-slate-200"></div>
+            <span class="shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">oppure</span>
+            <div class="grow border-t border-slate-200"></div>
           </div>
 
-          <div id="presets-container" class="grid grid-cols-1 gap-2">
-            <!-- Popolato dinamicamente da JS -->
+          <button
+            type="button"
+            id="btn-toggle-presets"
+            onclick="togglePresetsDrawer()"
+            aria-expanded="false"
+            class="w-full py-3 px-4 rounded-xl font-bold text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 flex items-center justify-center gap-2 transition active:scale-98"
+          >
+            <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+            <span>Scegli un appuntamento abituale</span>
+            <i id="presets-chevron-icon" data-lucide="chevron-down" class="w-4 h-4 text-indigo-600 transition-transform duration-200"></i>
+          </button>
+
+          <!-- Sezione 1B (COLLASSABILE): Appuntamenti abituali con un tocco + eliminazione discreta -->
+          <div id="presets-drawer" class="hidden space-y-2.5 pt-1 step-fade-in">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
+                Appuntamenti abituali
+              </span>
+              <span class="text-[11px] text-slate-400">Tocca per caricare</span>
+            </div>
+
+            <div id="presets-container" class="grid grid-cols-1 gap-2">
+              <!-- Popolato dinamicamente da JS -->
+            </div>
           </div>
         </div>
 
@@ -279,90 +294,115 @@
               </button>
             </div>
             <h2 class="text-base font-extrabold text-slate-900">Tempo di preparazione</h2>
-            <p class="text-xs text-slate-600">Quanti minuti ti servono prima di uscire?</p>
+            <p class="text-xs text-slate-600">Imposta i minuti totali che ti servono per prepararti, oppure calcolali in base alle attività da fare.</p>
           </div>
           <!-- Scena SVG: Checklist e timer preparazione -->
           <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
             <rect x="4" y="6" width="76" height="56" rx="14" fill="#fef3c7" />
-            <rect x="18" y="14" width="34" height="40" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="2.2" />
-            <path d="M24 25 L27 28 L33 22" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="37" y1="25" x2="46" y2="25" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M24 35 L27 38 L33 32" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="37" y1="35" x2="46" y2="35" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" />
-            <line x1="24" y1="45" x2="44" y2="45" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round" />
-            <circle cx="60" cy="42" r="12" fill="#f59e0b" />
-            <path d="M60 35 L60 42 L65 44" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Zaino -->
+            <path d="M22 22 C22 17, 26 14, 31 14 C36 14, 40 17, 40 22" fill="none" stroke="#b45309" stroke-width="2.4" stroke-linecap="round" />
+            <rect x="17" y="21" width="28" height="33" rx="8" fill="#f59e0b" stroke="#b45309" stroke-width="2" />
+            <rect x="22" y="34" width="18" height="14" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.6" />
+            <line x1="27" y1="39" x2="35" y2="39" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Maglietta -->
+            <path d="M51 18 L56 15 L63 15 L68 18 L73 24 L69 29 L66 26 L66 42 L53 42 L53 26 L50 29 L46 24 Z" fill="#ffffff" stroke="#d97706" stroke-width="2" stroke-linejoin="round" />
+            <!-- Spazzolino da denti -->
+            <line x1="51" y1="54" x2="69" y2="47" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round" />
+            <rect x="65" y="43" width="9" height="5" rx="1.5" transform="rotate(-20 69.5 45.5)" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2" />
+            <circle cx="71" cy="42" r="2" fill="#ffffff" />
           </svg>
         </div>
 
-        <!-- Badge Totale Attuale -->
-        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-          <span class="text-sm font-bold text-amber-950 flex items-center gap-2">
-            <i data-lucide="shirt" class="w-4 h-4 text-amber-600"></i>
-            Durata preparazione scelta:
-          </span>
-          <span id="real-prep-val" class="text-lg font-extrabold text-amber-900 bg-amber-200/80 px-3 py-0.5 rounded-lg">15 min</span>
-        </div>
+        <!-- Box Unificato Preparazione (Titolo + Selettori + Controlli + Riepilogo Scelta) -->
+        <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="shirt" class="w-4 h-4 text-amber-600"></i>
+              Imposta la durata
+            </span>
+          </div>
 
-        <!-- Selettore Doppia Modalità: "Imposta" + [totale minuti] [in base alle attività] -->
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-extrabold text-slate-700 shrink-0">Imposta</span>
-          <div class="flex-1 grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-            <button id="btn-prep-mode-direct" type="button" onclick="setPrepMode('direct')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs">
-              totale minuti
+          <div class="grid grid-cols-2 gap-2 bg-amber-100/80 p-1 rounded-xl border border-amber-200/70">
+            <button id="btn-prep-mode-direct" type="button" onclick="setPrepMode('direct')" class="py-2.5 px-3 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span>Minuti totali</span>
             </button>
-            <button id="btn-prep-mode-activities" type="button" onclick="openPrepBuilderModal()" class="py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5">
+            <button id="btn-prep-mode-activities" type="button" onclick="openPrepBuilderModal()" class="py-2.5 px-3 rounded-lg text-xs font-extrabold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5">
               <i data-lucide="list-checks" class="w-4 h-4 text-amber-600 shrink-0"></i>
-              <span>in base alle attività</span>
+              <span>In base alle attività</span>
             </button>
           </div>
-        </div>
 
-        <!-- Vista 2A: Impostazione Diretta -->
-        <div id="prep-direct-panel" class="space-y-3">
-          <div class="grid grid-cols-5 gap-1.5">
-            <button type="button" onclick="setRealPrep(10)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="10">10m</button>
-            <button type="button" onclick="setRealPrep(15)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="15">15m</button>
-            <button type="button" onclick="setRealPrep(30)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="30">30m</button>
-            <button type="button" onclick="setRealPrep(45)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="45">45m</button>
-            <button type="button" onclick="setRealPrep(60)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="60">60m</button>
-          </div>
-          <div class="pt-1">
-            <input
-              type="range"
-              id="real-prep-slider"
-              min="5"
-              max="120"
-              step="5"
-              value="15"
-              oninput="setRealPrep(parseInt(this.value, 10))"
-              class="w-full accent-amber-600 h-2.5 bg-amber-200 rounded-lg cursor-pointer"
-            />
-            <!-- Etichette allineate esattamente alle proporzioni lineari dello slider (5 -> 120) -->
-            <div class="relative h-4 text-[11px] font-medium text-slate-500 mt-1.5">
-              <span class="absolute left-0">5 min</span>
-              <span class="absolute -translate-x-1/2" style="left: 34.78%;">45 min</span>
-              <span class="absolute -translate-x-1/2" style="left: 73.91%;">90 min</span>
-              <span class="absolute right-0">120 min</span>
+          <!-- Vista 2A: Impostazione Diretta -->
+          <div id="prep-direct-panel" class="space-y-3">
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" onclick="setRealPrep(10)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="10">10m</button>
+              <button type="button" onclick="setRealPrep(15)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="15">15m</button>
+              <button type="button" onclick="setRealPrep(30)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="30">30m</button>
+              <button type="button" onclick="setRealPrep(45)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="45">45m</button>
+              <button type="button" onclick="setRealPrep(60)" class="prep-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="60">60m</button>
+            </div>
+            <div class="pt-1">
+              <input
+                type="range"
+                id="real-prep-slider"
+                min="5"
+                max="120"
+                step="5"
+                value="15"
+                oninput="setRealPrep(parseInt(this.value, 10))"
+                class="w-full accent-amber-600 h-2.5 bg-amber-200 rounded-lg cursor-pointer block"
+              />
+              <!-- Tacche allineate esattamente al centro del cursore (considerando il raggio thumb ~8px) -->
+              <div class="relative h-6 text-[11px] font-medium text-slate-600 mt-1 mx-[8px]">
+                <!-- Tacca 5 min (0%) -->
+                <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 0%;">
+                  <span class="w-0.5 h-2 bg-amber-500 rounded-full mb-0.5"></span>
+                  <span>5 min</span>
+                </div>
+                <!-- Tacca 45 min ((45-5)/(120-5) = 34.78%) -->
+                <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 34.7826%;">
+                  <span class="w-0.5 h-2 bg-amber-500 rounded-full mb-0.5"></span>
+                  <span>45 min</span>
+                </div>
+                <!-- Tacca 90 min ((90-5)/(120-5) = 73.91%) -->
+                <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 73.913%;">
+                  <span class="w-0.5 h-2 bg-amber-500 rounded-full mb-0.5"></span>
+                  <span>90 min</span>
+                </div>
+                <!-- Tacca 120 min (100%) -->
+                <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 100%;">
+                  <span class="w-0.5 h-2 bg-amber-500 rounded-full mb-0.5"></span>
+                  <span>120 min</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Vista 2B: Riepilogo se usata la lista attività -->
-        <div id="prep-activities-summary" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-950">Attività selezionate (in ordine):</span>
-            <button type="button" onclick="openPrepBuilderModal()" class="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
-              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Modifica lista
-            </button>
+          <!-- Vista 2B: Riepilogo se usata la lista attività -->
+          <div id="prep-activities-summary" class="hidden bg-white/85 border border-amber-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-950">Attività selezionate (in ordine):</span>
+              <button type="button" onclick="openPrepBuilderModal()" class="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Modifica lista
+              </button>
+            </div>
+            <div id="prep-selected-chips" class="flex flex-wrap items-center gap-1.5">
+              <!-- Chip attività selezionate in ordine -->
+            </div>
           </div>
-          <div id="prep-selected-chips" class="flex flex-wrap items-center gap-1.5">
-            <!-- Chip attività selezionate in ordine -->
+
+          <!-- Badge Totale Attuale (Incluso nello stesso box, senza icona maglietta) -->
+          <div class="flex items-center justify-between bg-white border border-amber-200/90 rounded-xl px-4 py-3">
+            <span class="text-sm font-bold text-amber-950">
+              Durata della preparazione:
+            </span>
+            <span id="real-prep-val" class="text-lg font-extrabold text-amber-900 bg-amber-200/80 px-3 py-0.5 rounded-lg">15 min</span>
           </div>
         </div>
 
         <!-- Navigazione Fase 2: Indietro / Avanti -->
-        <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button
             type="button"
             onclick="goToRealPhase(1)"
@@ -402,7 +442,7 @@
               </button>
             </div>
             <h2 class="text-base font-extrabold text-slate-900">Tempo di tragitto</h2>
-            <p class="text-xs text-slate-600">Quanto dura il viaggio da casa fino a destinazione?</p>
+            <p class="text-xs text-slate-600">Imposta i minuti necessari per raggiungere la tua destinazione.</p>
           </div>
           <!-- Scena SVG: Percorso sinuoso tra partenza e arrivo -->
           <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
@@ -415,25 +455,24 @@
           </svg>
         </div>
 
-        <!-- Controllo Minuti di Tragitto -->
-        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-4 space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="text-sm font-bold text-rose-950 flex items-center gap-1.5">
+        <!-- Controllo Minuti di Tragitto (Struttura omogenea alla Fase 2) -->
+        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <i data-lucide="footprints" class="w-4 h-4 text-rose-600"></i>
-              Durata del tragitto:
+              Imposta la durata
             </span>
-            <span id="real-travel-val" class="text-lg font-extrabold text-rose-800 bg-rose-200/80 px-3 py-0.5 rounded-lg">20 min</span>
           </div>
 
           <div class="grid grid-cols-5 gap-1.5">
-            <button type="button" onclick="setRealTravel(10)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="10">10m</button>
-            <button type="button" onclick="setRealTravel(15)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="15">15m</button>
-            <button type="button" onclick="setRealTravel(20)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="20">20m</button>
-            <button type="button" onclick="setRealTravel(30)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="30">30m</button>
-            <button type="button" onclick="setRealTravel(45)" class="travel-btn py-2 rounded-lg text-xs font-bold border transition" data-val="45">45m</button>
+            <button type="button" onclick="setRealTravel(10)" class="travel-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="10">10m</button>
+            <button type="button" onclick="setRealTravel(15)" class="travel-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="15">15m</button>
+            <button type="button" onclick="setRealTravel(20)" class="travel-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="20">20m</button>
+            <button type="button" onclick="setRealTravel(30)" class="travel-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="30">30m</button>
+            <button type="button" onclick="setRealTravel(45)" class="travel-btn py-2.5 rounded-xl text-xs font-bold border transition" data-val="45">45m</button>
           </div>
 
-          <div>
+          <div class="pt-1">
             <input
               type="range"
               id="real-travel-slider"
@@ -442,15 +481,39 @@
               step="5"
               value="20"
               oninput="setRealTravel(parseInt(this.value, 10))"
-              class="w-full accent-rose-600 h-2.5 bg-rose-200 rounded-lg cursor-pointer"
+              class="w-full accent-rose-600 h-2.5 bg-rose-200 rounded-lg cursor-pointer block"
             />
-            <!-- Etichette allineate esattamente alle proporzioni lineari dello slider (5 -> 120) -->
-            <div class="relative h-4 text-[11px] font-medium text-rose-800/75 mt-1">
-              <span class="absolute left-0">5 min</span>
-              <span class="absolute -translate-x-1/2" style="left: 34.78%;">45 min</span>
-              <span class="absolute -translate-x-1/2" style="left: 73.91%;">90 min</span>
-              <span class="absolute right-0">120 min</span>
+            <!-- Tacche allineate esattamente al centro del cursore (considerando il raggio thumb ~8px) -->
+            <div class="relative h-6 text-[11px] font-medium text-slate-600 mt-1 mx-[8px]">
+              <!-- Tacca 5 min (0%) -->
+              <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 0%;">
+                <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
+                <span>5 min</span>
+              </div>
+              <!-- Tacca 45 min ((45-5)/(120-5) = 34.78%) -->
+              <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 34.7826%;">
+                <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
+                <span>45 min</span>
+              </div>
+              <!-- Tacca 90 min ((90-5)/(120-5) = 73.91%) -->
+              <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 73.913%;">
+                <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
+                <span>90 min</span>
+              </div>
+              <!-- Tacca 120 min (100%) -->
+              <div class="absolute -translate-x-1/2 flex flex-col items-center whitespace-nowrap" style="left: 100%;">
+                <span class="w-0.5 h-2 bg-rose-500 rounded-full mb-0.5"></span>
+                <span>120 min</span>
+              </div>
             </div>
+          </div>
+
+          <!-- Riepilogo Durata del tragitto sotto la barra orizzontale -->
+          <div class="flex items-center justify-between bg-white border border-rose-200/90 rounded-xl px-4 py-3">
+            <span class="text-sm font-bold text-rose-950">
+              Durata del tragitto:
+            </span>
+            <span id="real-travel-val" class="text-lg font-extrabold text-rose-800 bg-rose-200/80 px-3 py-0.5 rounded-lg">20 min</span>
           </div>
         </div>
 
@@ -711,10 +774,10 @@
             <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2">
               <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <i data-lucide="circle-dot" class="w-4 h-4 text-indigo-600"></i>
-                Giro esterno dei minuti (05–60)
+                Giro esterno dei minuti
               </span>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggle-minute-ring" checked onchange="drawClockFrame(simState.currentSimMins)" class="sr-only peer" />
+                <input type="checkbox" id="toggle-minute-ring" onchange="drawClockFrame(simState.currentSimMins)" class="sr-only peer" />
                 <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
               </label>
             </div>
@@ -988,7 +1051,7 @@
             <input
               type="text"
               id="custom-act-name"
-              placeholder="Es. Preparare zaino"
+              placeholder="Es. Zaino"
               class="flex-1 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold outline-none focus:border-amber-500"
             />
             <input
@@ -1467,8 +1530,8 @@
           badge: 'Passo 1 di 5 • Orario e luogo',
           title: 'Come compilare questa schermata',
           items: [
-            '<strong>Se è un appuntamento nuovo:</strong> scrivi il nome (facoltativo) e imposta l\'<strong>orario esatto in cui devi arrivare</strong> nel riquadro in alto.',
-            '<strong>Se è un posto dove vai spesso:</strong> tocca uno degli <em>Appuntamenti abituali</em> in basso. Caricherà subito orario e tempi salvati.',
+            '<strong>Se è un appuntamento nuovo:</strong> scrivi dove devi andare (facoltativo) e imposta l\'<strong>orario esatto in cui devi arrivare</strong> nel riquadro in alto.',
+            '<strong>Se è un posto dove vai spesso:</strong> tocca il pulsante <em>"Scegli un appuntamento abituale"</em> per aprire la lista e selezionare quello salvato.',
             '<strong>Come andare avanti:</strong> tocca il pulsante blu <em>"Continua: Preparazione"</em> in basso.'
           ]
         };
@@ -1479,9 +1542,9 @@
           badge: 'Passo 2 di 5 • Preparazione',
           title: 'Quanto tempo ti serve prima di uscire',
           items: [
-            '<strong>Imposta totale minuti:</strong> tocca un pulsante (10m, 15m, 30m...) oppure sposta il cursore per scegliere i minuti totali che ti servono per prepararti.',
-            '<strong>Imposta in base alle attività:</strong> tocca il pulsante accanto per spuntare le singole azioni (bagno, denti, vestirsi) e sommare i minuti in automatico.',
-            '<strong>Come andare avanti:</strong> tocca <em>"Continua: Tragitto"</em> in basso a destra.'
+            '<strong>Minuti totali:</strong> tocca un pulsante (10m, 15m, 30m...) oppure sposta il cursore per scegliere i minuti totali che ti servono per prepararti.',
+            '<strong>In base alle attività:</strong> tocca il pulsante accanto per spuntare le singole azioni (bagno, denti, vestirsi) e sommare i minuti in automatico.',
+            '<strong>Come andare avanti:</strong> controlla in basso la <em>Durata della preparazione scelta</em> e tocca <em>"Continua: Tragitto"</em>.'
           ]
         };
       }
@@ -1493,7 +1556,7 @@
           items: [
             '<strong>Imposta i minuti:</strong> scegli un pulsante rapido o usa il cursore per indicare quanto dura il percorso (a piedi, in bus o in auto).',
             '<strong>Non sai quanti minuti ci vogliono?</strong> Tocca <em>"Calcola percorso su Mappe"</em> per guardare il percorso sulle mappe e poi torna qui a inserire i minuti.',
-            '<strong>Come andare avanti:</strong> tocca <em>"Continua: Riepilogo"</em>.'
+            '<strong>Come andare avanti:</strong> controlla in basso la <em>Durata del tragitto</em> e tocca <em>"Continua: Riepilogo"</em>.'
           ]
         };
       }
@@ -1661,6 +1724,7 @@
       monitorActive: false,
       notifiedPrep: false,
       notifiedLeave: false,
+      presetsDrawerOpen: false,
       presets: [
         { name: 'Lavoro / Turno', target: '09:00', prep: 20, travel: 25 },
         { name: 'Palestra / Sport', target: '17:30', prep: 15, travel: 15 },
@@ -1672,7 +1736,7 @@
         { id: 'act-doccia', name: 'Doccia', icon: 'shower-head', mins: 15, checked: false },
         { id: 'act-denti', name: 'Lavarsi i denti', icon: 'toothbrush', mins: 5, checked: true },
         { id: 'act-vestirsi', name: 'Vestirsi e scarpe', icon: 'shirt', mins: 5, checked: true },
-        { id: 'act-zaino', name: 'Preparare lo zaino', icon: 'backpack', mins: 10, checked: false },
+        { id: 'act-zaino', name: 'Zaino', icon: 'backpack', mins: 10, checked: false },
         { id: 'act-riordinare', name: 'Riordinare', icon: 'broom', mins: 5, checked: false },
       ],
       routines: [
@@ -1698,7 +1762,14 @@
       const savedActs = localStorage.getItem('ok_tempo_activities');
       if (savedActs) {
         const parsedActs = JSON.parse(savedActs);
-        if (Array.isArray(parsedActs)) realState.activities = parsedActs;
+        if (Array.isArray(parsedActs)) {
+          realState.activities = parsedActs.map(a => {
+            if (a && a.id === 'act-zaino' && a.name === 'Preparare lo zaino') {
+              return { ...a, name: 'Zaino' };
+            }
+            return a;
+          });
+        }
       }
 
       const savedRoutines = localStorage.getItem('ok_tempo_routines');
@@ -1766,6 +1837,28 @@
       const futureMins = now.getHours() * 60 + now.getMinutes() + 75;
       const roundedMins = Math.ceil(futureMins / 15) * 15;
       return minutesToHHMM(roundedMins);
+    }
+
+    // Mostra/nasconde il box degli appuntamenti abituali nella Fase 1
+    function togglePresetsDrawer(forceOpen) {
+      const drawer = document.getElementById('presets-drawer');
+      const btn = document.getElementById('btn-toggle-presets');
+      const chevron = document.getElementById('presets-chevron-icon');
+      if (!drawer || !btn) return;
+
+      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !realState.presetsDrawerOpen;
+      realState.presetsDrawerOpen = nextOpen;
+
+      if (nextOpen) {
+        drawer.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+      } else {
+        drawer.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+      }
+      playGentleChime('pop');
     }
 
     // Azzera lo stato dell'appuntamento corrente quando si clicca su "Nuovo appuntamento"
@@ -2005,13 +2098,13 @@
       const panelSummary = document.getElementById('prep-activities-summary');
 
       if (mode === 'direct') {
-        btnDirect.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs';
-        btnAct.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5';
+        btnDirect.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5';
+        btnAct.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5';
         panelDirect.classList.remove('hidden');
         panelSummary.classList.add('hidden');
       } else {
-        btnAct.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5';
-        btnDirect.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70';
+        btnAct.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5';
+        btnDirect.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold transition text-slate-700 hover:bg-white/70 flex items-center justify-center gap-1.5';
         panelDirect.classList.add('hidden');
         panelSummary.classList.remove('hidden');
         renderSelectedActivityChips();
@@ -2225,9 +2318,9 @@
       document.querySelectorAll('.travel-btn').forEach(btn => {
         const val = parseInt(btn.dataset.val, 10);
         if (val === realState.travelMinutes) {
-          btn.className = 'travel-btn py-2 rounded-lg text-xs font-bold border transition bg-rose-600 text-white border-rose-700 shadow-xs';
+          btn.className = 'travel-btn py-2.5 rounded-xl text-xs font-bold border transition bg-rose-600 text-white border-rose-700 shadow-xs';
         } else {
-          btn.className = 'travel-btn py-2 rounded-lg text-xs font-bold border transition bg-white text-rose-900 border-rose-200 hover:bg-rose-100';
+          btn.className = 'travel-btn py-2.5 rounded-xl text-xs font-bold border transition bg-white text-rose-900 border-rose-200 hover:bg-rose-100';
         }
       });
     }
@@ -2348,11 +2441,17 @@
     function renderPrepBuilderUI() {
       const routinesBox = document.getElementById('saved-routines-list');
       routinesBox.innerHTML = '';
+
+      if (realState.routines.length === 0) {
+        routinesBox.innerHTML = '<span class="text-xs text-slate-400 italic py-1">Nessuna routine salvata.</span>';
+      }
+
       realState.routines.forEach((rt, idx) => {
         const wrap = document.createElement('div');
         wrap.className = 'shrink-0 flex items-center bg-indigo-50 border border-indigo-200 rounded-xl overflow-hidden';
 
         const btnLoad = document.createElement('button');
+        btnLoad.type = 'button';
         btnLoad.className = 'px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition';
         btnLoad.textContent = rt.name;
         btnLoad.onclick = () => {
@@ -2378,19 +2477,23 @@
         };
         wrap.appendChild(btnLoad);
 
-        if (idx >= 2) {
-          const btnDel = document.createElement('button');
-          btnDel.className = 'px-2 py-1.5 text-indigo-400 hover:text-rose-600 text-xs font-bold';
-          btnDel.innerHTML = '&times;';
-          btnDel.title = 'Elimina routine';
-          btnDel.onclick = () => {
-            realState.routines.splice(idx, 1);
-            persistPrepData();
-            renderPrepBuilderUI();
-            playGentleChime('pop');
-          };
-          wrap.appendChild(btnDel);
-        }
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'px-2 py-1.5 text-indigo-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold transition';
+        btnDel.innerHTML = '&times;';
+        btnDel.title = `Elimina routine "${rt.name}"`;
+        btnDel.setAttribute('aria-label', `Elimina routine ${rt.name}`);
+        btnDel.onclick = (e) => {
+          e.stopPropagation();
+          const removedName = rt.name;
+          realState.routines.splice(idx, 1);
+          persistPrepData();
+          renderPrepBuilderUI();
+          playGentleChime('pop');
+          showToast(`Routine "${removedName}" eliminata`);
+        };
+        wrap.appendChild(btnDel);
+
         routinesBox.appendChild(wrap);
       });
 
