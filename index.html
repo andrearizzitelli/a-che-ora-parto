@@ -293,7 +293,7 @@
                 <span>Aiuto</span>
               </button>
             </div>
-            <h2 class="text-base font-extrabold text-slate-900">Tempo di preparazione</h2>
+            <h2 class="text-base font-extrabold text-slate-900">Quanto tempo ti serve per prepararti?</h2>
             <p class="text-xs text-slate-600">Imposta i minuti totali che ti servono per prepararti, oppure calcolali in base alle attività da fare.</p>
           </div>
           <!-- Scena SVG: Checklist e timer preparazione -->
@@ -441,8 +441,8 @@
                 <span>Aiuto</span>
               </button>
             </div>
-            <h2 class="text-base font-extrabold text-slate-900">Tempo di tragitto</h2>
-            <p class="text-xs text-slate-600">Imposta i minuti necessari per raggiungere la tua destinazione.</p>
+            <h2 class="text-base font-extrabold text-slate-900">Quanto tempo ci metti ad arrivare?</h2>
+            <p class="text-xs text-slate-600">Scegli quanti minuti ti servono da casa fino a dove devi andare.</p>
           </div>
           <!-- Scena SVG: Percorso sinuoso tra partenza e arrivo -->
           <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
@@ -571,8 +571,8 @@
                 <span>Aiuto</span>
               </button>
             </div>
-            <h2 class="text-base font-extrabold text-slate-900">Controlla il riepilogo</h2>
-            <p class="text-xs text-slate-600">Verifica i dati prima di vedere l'orario di partenza.</p>
+            <h2 class="text-base font-extrabold text-slate-900">È tutto giusto?</h2>
+            <p class="text-xs text-slate-600">Controlla che gli orari e i minuti siano corretti prima di andare avanti.</p>
           </div>
           <!-- Scena SVG: Scheda riepilogo verificata -->
           <svg viewBox="0 0 84 68" class="w-20 h-16 shrink-0" aria-hidden="true">
@@ -703,7 +703,7 @@
             <!-- Ora in cui iniziare a prepararsi -->
             <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-center">
               <div class="text-xs font-bold uppercase tracking-wide text-amber-800 mb-1">
-                Inizia a prepararti
+                Inizia a prepararti alle
               </div>
               <div id="out-prep-time" class="text-3xl font-extrabold text-amber-950 tracking-tight">
                 --:--
@@ -716,7 +716,7 @@
             <!-- Ora in cui uscire dalla porta -->
             <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5 text-center">
               <div class="text-xs font-bold uppercase tracking-wide text-rose-800 mb-1">
-                Esci di casa
+                Esci di casa alle
               </div>
               <div id="out-leave-time" class="text-3xl font-extrabold text-rose-950 tracking-tight">
                 --:--
@@ -850,6 +850,7 @@
               <span>Indietro al riepilogo</span>
             </button>
             <button
+              id="btn-new-appointment-phase5"
               type="button"
               onclick="startNewAppointment()"
               class="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition active:scale-98"
@@ -2751,6 +2752,9 @@
       const prepCountdown = document.getElementById('out-prep-countdown');
       const leaveCountdown = document.getElementById('out-leave-countdown');
       const reassuranceText = document.getElementById('reassurance-text');
+      const newAppBtn = document.getElementById('btn-new-appointment-phase5');
+      const defaultNewAppBtnClass = 'py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition active:scale-98';
+      const urgentNewAppBtnClass = 'py-3 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 text-white bg-indigo-600 hover:bg-indigo-700 ring-2 ring-indigo-300 animate-pulse transition active:scale-98';
 
       if (diffToPrep > 0) {
         prepCountdown.textContent = `tra ${formatMinutesDuration(diffToPrep)}`;
@@ -2758,24 +2762,28 @@
         statusPill.textContent = 'Tempo Libero';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
         reassuranceText.innerHTML = `Hai ancora <strong>${formatMinutesDuration(diffToPrep)}</strong> di tempo libero. Inizia a prepararti alle <strong>${minutesToHHMM(startPrepMins)}</strong> per uscire serenamente alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
+        if (newAppBtn) newAppBtn.className = defaultNewAppBtnClass;
       } else if (diffToLeave > 0) {
         prepCountdown.textContent = 'ADESSO!';
         leaveCountdown.textContent = `tra ${formatMinutesDuration(diffToLeave)}`;
         statusPill.textContent = 'Preparati ora';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 animate-pulse shrink-0';
         reassuranceText.innerHTML = `È il momento di prepararti. Uscirai dalla porta alle <strong>${minutesToHHMM(leaveMins)}</strong>.`;
+        if (newAppBtn) newAppBtn.className = defaultNewAppBtnClass;
       } else if (targetMins - currentMins > 0) {
         prepCountdown.textContent = 'Completata';
         leaveCountdown.textContent = 'ESCI ORA!';
         statusPill.textContent = 'In viaggio';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 animate-pulse shrink-0';
         reassuranceText.innerHTML = `È ora di partire! Hai ${formatMinutesDuration(targetMins - currentMins)} di tragitto per arrivare alle <strong>${minutesToHHMM(targetMins)}</strong>.`;
+        if (newAppBtn) newAppBtn.className = defaultNewAppBtnClass;
       } else {
         prepCountdown.textContent = '--';
         leaveCountdown.textContent = '--';
         statusPill.textContent = 'Orario raggiunto';
         statusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700 shrink-0';
-        reassuranceText.textContent = `È arrivato l'orario previsto (${minutesToHHMM(targetMins)}). Tocca "Nuovo appuntamento" per impostare un nuovo orario.`;
+        reassuranceText.innerHTML = `L'orario delle <strong>${minutesToHHMM(targetMins)}</strong> è già passato o raggiunto: tocca <strong>"Nuovo appuntamento"</strong> qui sotto per impostarne un altro.`;
+        if (newAppBtn) newAppBtn.className = urgentNewAppBtnClass;
       }
 
       const freeMins = Math.max(0, diffToPrep);
